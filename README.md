@@ -14,6 +14,10 @@ L'exe est fabriqué automatiquement par GitHub (`installeur/Installation.cs`, `.
 
 L'installateur ouvre une fenêtre : dossier d'installation des outils, dossier patient (choisi ou créé), imprimante à étiquettes, lancement au démarrage de Windows **en mode administrateur** (une seule autorisation Windows, via une tâche planifiée « Dr Sante outils »), icône sur le bureau (facultatif). Il installe AutoHotkey v2 puis ouvre la fenêtre **Dr Santé outils**.
 
+## Version portable (clé USB, médecins remplaçants)
+
+Rien à installer : télécharger **[DrSante-Portable.zip](https://github.com/geoffroydg/drsante-outils/releases/download/portable/DrSante-Portable.zip)**, le décompresser sur une clé USB, puis double-cliquer sur `DrSanteOutils\DrSante.exe`. Réglages conservés sur la clé ; icône près de l'horloge (prompt Heidi, réglages, quitter). Voir `portable/LISEZMOI.txt`. Limite : si Dr Santé tourne en mode administrateur sur le poste, les collages ne fonctionnent pas sans droits administrateur.
+
 ## Fenêtre « Dr Santé outils » (menu Démarrer)
 
 - **Prompt Heidi** : indicateur vert (à jour) ou orange (à copier dans Heidi) selon la version des scripts installés ; bouton « Copier le prompt Heidi » ; affichage du texte.

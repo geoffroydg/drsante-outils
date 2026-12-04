@@ -8,3 +8,6 @@ version.sha
 *.lbx.tmp
 Thumbs.db
 desktop.ini
+# Version portable : reglages et marqueur restent sur la cle
+reglages/
+portable.txt

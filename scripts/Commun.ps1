@@ -3,7 +3,11 @@
 
 # Dossier d'installation = parent du dossier scripts (choisi a l'installation)
 $script:AppDir       = Split-Path -Parent $PSScriptRoot
-$script:ConfigDir    = Join-Path $env:APPDATA 'DrSanteOutils'
+# VERSION PORTABLE (cle USB, rien d'installe) : fichier portable.txt a la
+# racine ; les reglages restent alors sur la cle (dossier reglages).
+$script:Portable     = Test-Path -LiteralPath (Join-Path $script:AppDir 'portable.txt')
+if ($script:Portable) { $script:ConfigDir = Join-Path $script:AppDir 'reglages' }
+else { $script:ConfigDir = Join-Path $env:APPDATA 'DrSanteOutils' }
 $script:ConfigFile   = Join-Path $script:ConfigDir 'config.ini'
 $script:ShaFile      = Join-Path $script:ConfigDir 'version.sha'
 $script:NomTache     = 'Dr Sante outils'   # tache planifiee (demarrage administrateur)
@@ -173,6 +177,11 @@ function Install-Update {
 
 # --- AutoHotkey v2 ----------------------------------------------------------
 function Get-AhkExe {
+    # Version portable : AutoHotkey fourni sur la cle (DrSante.exe)
+    if ($script:Portable) {
+        $p = Join-Path $script:AppDir 'DrSante.exe'
+        if (Test-Path -LiteralPath $p) { return $p }
+    }
     $candidates = @(
         (Join-Path $env:ProgramFiles 'AutoHotkey\v2\AutoHotkey64.exe'),
         (Join-Path $env:ProgramFiles 'AutoHotkey\v2\AutoHotkey32.exe'),
@@ -377,7 +386,7 @@ function ConvertTo-TexteRaccourci([string]$Ahk) {
 # tache planifiee (mode administrateur sans demande d'autorisation).
 function Restart-Outils {
     param([switch]$ParTache)
-    if ($ParTache -and (Get-IniValue 'general' 'demarrage' '') -eq 'tache') {
+    if ($ParTache -and -not $script:Portable -and (Get-IniValue 'general' 'demarrage' '') -eq 'tache') {
         try { Start-ScheduledTask -TaskName $script:NomTache -ErrorAction Stop; return } catch { }
     }
     $ahk = Get-AhkExe
@@ -392,6 +401,9 @@ function Restart-Outils {
         # #SingleInstance Force : remplace l'ancienne instance
         Start-Process -FilePath $ahk -ArgumentList ('"{0}"' -f $ahkScript)
     }
+    # Version portable : pas de surveillance tant qu'aucun dossier patient
+    # n'a ete choisi (rien n'est cree sur l'ordinateur)
+    if ($script:Portable -and -not (Get-IniValue 'general' 'dossier_patient' '')) { return }
     # Le script gere lui-meme l'instance unique (mutex)
     if (Test-Path -LiteralPath $watcher) {
         Start-Process -FilePath 'powershell.exe' -WindowStyle Hidden -ArgumentList @(

@@ -35,3 +35,8 @@ jobs:
           if ! git diff --quiet ${{ github.sha }} origin/test -- installeur .github/workflows/installeur.yml; then
             gh workflow run installeur.yml --ref main
           fi
+
+      - name: Refaire la version portable
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run portable.yml --ref main

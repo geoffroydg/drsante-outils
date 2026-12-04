@@ -176,6 +176,10 @@ function Update-EtatPoste {
         default     { 'désactivé' }
     }
     $lblPoste.Text = "Dossier patient : $dp`nLancement à l'ouverture de Windows : $dem"
+    if ($script:Portable) {
+        if (-not (Get-IniValue 'general' 'dossier_patient' '')) { $dp = '(aucun : facultatif)' }
+        $lblPoste.Text = "Version portable (clé USB) : rien n'est installé sur cet ordinateur.`nDossier patient : $dp"
+    }
     $lblPoste.ForeColor = $script:Theme.TexteDoux
     if ($dp -and -not (Test-DossierPatientSur $dp)) {
         $lblPoste.Text += "`n" + [char]0x26A0 + " Dossier non reconnu : nettoyage automatique désactivé."
@@ -194,6 +198,22 @@ $btnDossier.Add_Click({
 })
 
 $btnReglages.Add_Click({
+    # Version portable : seul reglage = le dossier patient (facultatif)
+    if ($script:Portable) {
+        $d = New-Object System.Windows.Forms.FolderBrowserDialog
+        $d.Description = "Dossier patient (facultatif) : dossier VIDE et dédié où Dr Santé extrait les documents. Son contenu sera effacé automatiquement."
+        $d.ShowNewFolderButton = $true
+        if ($d.ShowDialog() -eq 'OK' -and $d.SelectedPath) {
+            try {
+                Initialize-DossierPatient $d.SelectedPath
+                Set-IniValue 'general' 'dossier_patient' $d.SelectedPath
+                Update-EtatPoste
+                Restart-Outils
+            }
+            catch { [System.Windows.Forms.MessageBox]::Show($_.Exception.Message, $titre, 'OK', 'Warning') | Out-Null }
+        }
+        return
+    }
     $inst = Join-Path $script:AppDir 'Installer.ps1'
     $a = '-NoProfile -ExecutionPolicy Bypass -File "{0}" -Depot "{1}" -Branche "{2}"' -f $inst,
         (Get-IniValue 'depot' 'nom' ''), (Get-IniValue 'depot' 'branche' 'main')
@@ -351,6 +371,7 @@ $btnValider.Add_Click({
 })
 
 # --- Affichage -------------------------------------------------------------
+if ($script:Portable) { $btnReglages.Text = 'Choisir le dossier patient' }
 Update-Canal
 Update-EtatPrompt
 Update-EtatPoste

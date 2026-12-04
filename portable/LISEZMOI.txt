@@ -1,0 +1,34 @@
+﻿DR SANTE OUTILS - VERSION PORTABLE (cle USB)
+=============================================
+
+Rien n'est installe sur l'ordinateur : tout reste sur la cle.
+
+DEMARRER
+  1. Branchez la cle et ouvrez le dossier DrSanteOutils.
+  2. Double-cliquez sur DrSante.exe.
+  3. Une icone apparait pres de l'horloge (en bas a droite ; cliquez sur la
+     fleche ^ si elle est cachee). Les raccourcis fonctionnent dans Dr Sante.
+
+PREMIERE FOIS : PROMPT HEIDI
+  Clic droit sur l'icone > Copier le prompt Heidi, puis dans Heidi : ouvrez
+  votre modele, Ctrl+A, Ctrl+V, enregistrez.
+
+RACCOURCIS (dans Dr Sante)
+  Ctrl + clic molette     consultation adulte
+  Alt + clic molette      consultation enfant
+  Maj + clic molette      courrier
+  Win + clic molette      menu des autres documents
+  Ctrl + Alt + V          vider le dossier patient (s'il a ete choisi)
+
+REGLAGES ET MISES A JOUR
+  Double-clic sur l'icone pres de l'horloge.
+
+TERMINER
+  Clic droit sur l'icone > Quitter Dr Sante outils, puis retirez la cle.
+
+SI LES COLLAGES NE FONCTIONNENT PAS
+  Sur certains postes, Dr Sante tourne en mode administrateur : une version
+  portable (sans droits administrateur) ne peut alors pas y coller. Il faut
+  dans ce cas l'installation classique, avec l'accord du titulaire.
+
+Concu par le Dr Geoffroy Dagher.

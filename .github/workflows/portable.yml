@@ -1,0 +1,57 @@
+# Fabrique la VERSION PORTABLE (cle USB) : un zip avec les outils et
+# AutoHotkey v2 officiel (renomme DrSante.exe), rien a installer.
+# main -> DrSante-Portable.zip ; test -> DrSante-Portable-test.zip
+# https://github.com/geoffroydg/drsante-outils/releases/download/portable/DrSante-Portable.zip
+name: Portable
+
+on:
+  push:
+    branches: [main, test]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  zip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: AutoHotkey v2 officiel
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG=$(gh release list --repo AutoHotkey/AutoHotkey --limit 40 --json tagName -q '.[].tagName' | grep -E '^v2\.[0-9]+\.[0-9]+$' | head -1)
+          echo "AutoHotkey $TAG"
+          mkdir ahk
+          gh release download "$TAG" --repo AutoHotkey/AutoHotkey --pattern '*.zip' --dir ahk
+          (cd ahk && unzip -q ./*.zip)
+          test -f ahk/AutoHotkey64.exe
+
+      - name: Assembler le dossier de la cle
+        run: |
+          D=paquet/DrSanteOutils
+          mkdir -p "$D"
+          cp -r scripts prompts modeles README.md "$D/"
+          cp portable/DrSante.ahk portable/LISEZMOI.txt "$D/"
+          cp ahk/AutoHotkey64.exe "$D/DrSante.exe"
+          cp ahk/license.txt "$D/AutoHotkey-licence.txt"
+          printf 'Ce fichier active la version portable (reglages sur la cle).\r\n' > "$D/portable.txt"
+          # Version installee + canal (test : la cle du testeur suit la branche test)
+          mkdir -p "$D/reglages"
+          printf '%s' "$GITHUB_SHA" > "$D/reglages/version.sha"
+          python3 -c "import sys; t='[depot]\r\ncanal='+('test' if sys.argv[1]=='test' else 'normal')+'\r\n'; open(sys.argv[2],'w',encoding='utf-16',newline='').write(t)" "${{ github.ref_name }}" "$D/reglages/config.ini"
+          (cd paquet && zip -qr ../DrSante-Portable.zip DrSanteOutils)
+
+      - name: Publier
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          NOM=DrSante-Portable.zip
+          if [ "${{ github.ref_name }}" = "test" ]; then NOM=DrSante-Portable-test.zip; mv DrSante-Portable.zip "$NOM"; fi
+          if ! gh release view portable > /dev/null 2>&1; then
+            gh release create portable --title "Version portable (cle USB)" --latest=false \
+              --notes "Telechargez DrSante-Portable.zip, decompressez-le sur une cle USB, puis double-cliquez sur DrSante.exe. Voir LISEZMOI.txt."
+          fi
+          gh release upload portable "$NOM" --clobber

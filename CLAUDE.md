@@ -10,6 +10,7 @@ Projet : outils d'un médecin généraliste (Reims) pour automatiser Heidi (tran
 - Bloc étiquette : garder les marqueurs `#@ETIQUETTE_DEBUT` / `#@ETIQUETTE_FIN` dans `prompts/heidi_consultation.txt`.
 - Fichiers `.ps1` / `.ahk` : UTF-8 **avec BOM** (Windows PowerShell 5.1). `config.ini` : UTF-16 (lu par AHK et PowerShell).
 - **Publication en 2 temps** : toute modification va d'abord sur la branche `test` (reçue seulement par le poste du testeur, Dr Dagher : Ctrl+Maj+T dans la fenêtre Dr Santé outils). Les confrères (branche `main`) ne la reçoivent qu'après validation : bouton « Valider pour les confrères » → workflow GitHub `valider.yml` (avance rapide de `main` jusqu'à `test`). Ne jamais pousser directement sur `main`.
+- Version portable : `portable.txt` à la racine ⇒ réglages dans `reglages/` (pas `%APPDATA%`), AutoHotkey fourni (`DrSante.exe`), pas de tâche planifiée. Zip fabriqué par `.github/workflows/portable.yml`.
 - Sécurité : voir `docs/securite.md` (garde-fous du dossier patient, source des mises à jour figée dans `Commun.ps1`, collage limité à la fenêtre Dr Santé).
 
 Raccourcis : Maj+clic molette = courrier ; tous les autres documents passent par le menu Win+clic molette (`MenuDocumentsDrSante` / `ListerDocuments` dans `scripts/DrSante.ahk`). Un nouveau document = une nouvelle balise ajoutée à `ListerDocuments`, pas un nouveau raccourci.

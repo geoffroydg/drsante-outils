@@ -26,7 +26,11 @@
 ;   jamais ecrase par les mises a jour).
 ;===========================================================
 
-CONFIG_FILE := EnvGet("APPDATA") "\DrSanteOutils\config.ini"
+; VERSION PORTABLE (cle USB) : fichier portable.txt a la racine -> reglages
+; sur la cle, rien n'est ecrit dans le profil Windows de l'ordinateur.
+global APP_DIR  := RegExReplace(A_ScriptDir, "\\[^\\]+$")
+global PORTABLE := FileExist(APP_DIR "\portable.txt") != ""
+CONFIG_FILE := PORTABLE ? APP_DIR "\reglages\config.ini" : EnvGet("APPDATA") "\DrSanteOutils\config.ini"
 
 global DOSSIER_PATIENT  := IniRead(CONFIG_FILE, "general",  "dossier_patient", EnvGet("USERPROFILE") "\Documents\Dossier patient")
 global ETIQUETTE_ACTIVE := (IniRead(CONFIG_FILE, "general",  "etiquette", "0") = "1")
@@ -66,6 +70,9 @@ global RACCOURCIS := [
 ]
 ActiverRaccourcis()
 PurgerEtiquettesTemporaires()
+PreparerMenuIcone()
+if PORTABLE
+    TrayTip("Version portable lancée : raccourcis actifs dans Dr Santé. Clic droit sur l'icône près de l'horloge pour le prompt Heidi ou pour quitter.", "Dr Santé outils", 1)
 
 ActiverRaccourcis()
 {
@@ -117,7 +124,76 @@ DefinirRaccourci(touche, r)
 }
 
 ;---------------------------------------------------------------
-; Preparation commune : gel clavier/souris physiques pendant le collage,
+; Menu de l'icone (pres de l'horloge) : prompt Heidi, fenetre de l'outil,
+; quitter. Indispensable en version portable (rien dans le menu Demarrer).
+;---------------------------------------------------------------
+PreparerMenuIcone()
+{
+    A_IconTip := PORTABLE ? "Dr Santé outils (version portable)" : "Dr Santé outils"
+    m := A_TrayMenu
+    m.Delete()
+    m.Add("Copier le prompt Heidi", (*) => CopierPromptHeidi())
+    m.Add("Ouvrir Dr Santé outils (réglages, mises à jour)", (*) => OuvrirFenetreOutil())
+    m.Add()
+    m.Add("Quitter Dr Santé outils", (*) => ExitApp())
+    m.Default := "Ouvrir Dr Santé outils (réglages, mises à jour)"
+}
+
+PowerShellScript(nom)
+{
+    return 'powershell.exe -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "' A_ScriptDir '\' nom '"'
+}
+
+OuvrirFenetreOutil()
+{
+    try
+        Run(PowerShellScript("Outil.ps1"), A_ScriptDir, "Hide")
+    catch
+        MsgBox("Impossible d'ouvrir la fenetre (PowerShell bloque sur cet ordinateur ?)."
+            . "`n`nLes raccourcis fonctionnent quand meme. Pour le prompt Heidi :"
+            . " clic droit sur l'icone > Copier le prompt Heidi.", "Dr Sante outils", "Icon!")
+}
+
+; Copie le prompt Heidi : par PowerShell (note la version copiee), sinon
+; directement ici (ordinateur ou PowerShell est bloque).
+CopierPromptHeidi()
+{
+    try
+    {
+        if (RunWait(PowerShellScript("Copier_prompt_Heidi.ps1"), A_ScriptDir, "Hide") = 0)
+            return
+    }
+    try
+    {
+        texte := FileRead(APP_DIR "\prompts\heidi_consultation.txt", "UTF-8")
+        sortie := ""
+        saute := false
+        for ligne in StrSplit(texte, "`n", "`r")
+        {
+            if RegExMatch(ligne, "^#@ETIQUETTE_DEBUT")
+            {
+                saute := !ETIQUETTE_ACTIVE
+                continue
+            }
+            if RegExMatch(ligne, "^#@ETIQUETTE_FIN")
+            {
+                saute := false
+                continue
+            }
+            if !saute
+                sortie .= ligne "`r`n"
+        }
+        A_Clipboard := RTrim(sortie, "`r`n")
+        MsgBox("Prompt Heidi copie.`n`nDans Heidi : ouvrez votre modele, Ctrl+A puis Ctrl+V, et enregistrez.",
+            "Dr Sante outils", "Iconi")
+    }
+    catch as err
+        MsgBox("Copie impossible : " err.Message, "Dr Sante outils", "Icon!")
+}
+
+;---------------------------------------------------------------
+; Preparation commune : gel clavier/souris physiques pendant le collage
+; (mode administrateur seulement ; ignore sans droits, ex. version portable),
 ; envoi touche par touche (30 ms / 20 ms), relachement des modificateurs
 ; encore enfonces (quel que soit le raccourci choisi).
 ; PIEGE : relacher Alt ou Win "tout seul" active le menu de l'application
@@ -125,7 +201,7 @@ DefinirRaccourci(touche, r)
 ;---------------------------------------------------------------
 PrepareSend()
 {
-    BlockInput(true)
+    try BlockInput(true)
     SendMode("Event")
     SetKeyDelay(30, 20)
     seq := "{Blind}{LCtrl down}"
@@ -149,7 +225,7 @@ ImportDrSante(mode)
 
         if !InStr(heidiText,"[ANAMNESE]") or !InStr(heidiText,"[FIN_DRSANTE]")
         {
-            BlockInput(false) ; indispensable avant une MsgBox
+            try BlockInput(false) ; indispensable avant une MsgBox
             MsgBox("Le presse-papiers ne contient pas une synthese Heidi valide"
                 . " (bloc [ANAMNESE]...[FIN_DRSANTE] introuvable).`n`n"
                 . "Import annule : rien n'a ete colle dans Dr Sante.`n`n"
@@ -265,7 +341,7 @@ ImportDrSante(mode)
     }
     catch as err
     {
-        BlockInput(false)
+        try BlockInput(false)
         CopierPressePapiersPrive(heidiText)
         MessageCollageInterrompu(err)
         return
@@ -273,7 +349,7 @@ ImportDrSante(mode)
     finally
     {
         ; Toujours redonner la main, meme en cas d'erreur
-        BlockInput(false)
+        try BlockInput(false)
     }
 
     CopierPressePapiersPrive(heidiText)
@@ -311,7 +387,7 @@ ImportCourrierDrSante()
 
     if !InStr(heidiText,"[COURRIER]") or !InStr(heidiText,"[FIN_COURRIER]")
     {
-        BlockInput(false)
+        try BlockInput(false)
         MsgBox("Le presse-papiers ne contient pas de courrier balise"
             . " (balises [COURRIER]...[FIN_COURRIER] introuvables).`n`n"
             . "Import annule : rien n'a ete colle dans Dr Sante.`n`n"
@@ -327,7 +403,7 @@ ImportCourrierDrSante()
 
     if (nbCourriers = 0)
     {
-        BlockInput(false)
+        try BlockInput(false)
         MsgBox("Balises [COURRIER] trouvees mais contenu vide. Rien n'a ete colle.",
             "Import annule", "Icon!")
         return
@@ -365,13 +441,13 @@ ImportCourrierDrSante()
         PasteToField(p.corps)
     catch as err
     {
-        BlockInput(false)
+        try BlockInput(false)
         CopierPressePapiersPrive(heidiText)
         MessageCollageInterrompu(err)
         return
     }
     finally
-        BlockInput(false)
+        try BlockInput(false)
     CopierPressePapiersPrive(heidiText)
 }
 
@@ -415,7 +491,7 @@ MenuDocumentsDrSante()
     ; Relache les modificateurs du raccourci avant d'afficher le menu
     ; (sans bloquer clavier/souris : il faut pouvoir cliquer dans le menu)
     PrepareSend()
-    BlockInput(false)
+    try BlockInput(false)
 
     fenetre := WinExist("A")
     m := Menu()
@@ -448,13 +524,13 @@ CollerDocument(doc, i, heidiText)
         PasteToField(doc.texte)
     catch as err
     {
-        BlockInput(false)
+        try BlockInput(false)
         CopierPressePapiersPrive(heidiText)
         MessageCollageInterrompu(err)
         return
     }
     finally
-        BlockInput(false)
+        try BlockInput(false)
     DOCS_COLLES[i] := true
     CopierPressePapiersPrive(heidiText)
 }
