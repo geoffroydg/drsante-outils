@@ -536,12 +536,11 @@ CollerDocument(doc, i, heidiText)
     SignalerElementsManquants(doc.texte)
 }
 
-; Apres collage : alerte UNIQUEMENT si un element INDISPENSABLE manque (document
-; invalide ou inutilisable sans lui). Les autres blancs (lieu, doleances,
-; duree d'un soin, dimension d'une lesion...) ne declenchent pas d'alerte.
-;  - certificat initial de violences : ITT (qualification medico-legale),
-;    heure de l'examen, absence totale de constatations medicales ;
-;  - ordonnance infirmiere : produit, dose ou frequence d'un soin.
+; Apres collage : alerte UNIQUEMENT si un element OBLIGATOIRE manque (document
+; invalide ou acte non cotable sans lui). Heidi ne marque que ceux-la :
+;  - ordonnances et certificats : mention "[À COMPLÉTER : element]" ;
+;  - certificat initial de violences : ITT, heure de l'examen, absence totale
+;    de constatations (ses autres [À COMPLÉTER] ne declenchent pas d'alerte).
 SignalerElementsManquants(texte)
 {
     manques := []
@@ -557,7 +556,15 @@ SignalerElementsManquants(texte)
             section := t
             continue
         }
-        aCompleter := InStr(t, "COMPLÉTER]") || InStr(t, "compléter]") || InStr(t, "COMPLETER]")
+        ; Element obligatoire marque par Heidi : [À COMPLÉTER : durée]
+        pos := 1
+        while (pos := RegExMatch(t, "\[\s*[ÀàAa] COMPL[ÉEée]TER\s*:\s*([^\]]+)\]", &m, pos))
+        {
+            extrait := StrLen(t) > 60 ? SubStr(t, 1, 57) "..." : t
+            manques.Push(Trim(m[1]) " manquant(e) : " extrait)
+            pos += StrLen(m[0])
+        }
+        ; Certificat initial de violences
         if InStr(t, "DÉTERMINER PAR LE MÉDECIN]") || InStr(t, "déterminer par le médecin]")
             manques.Push("ITT manquante : sa durée est indispensable au certificat initial")
         else if (InStr(t, "Je soussigné") = 1 && RegExMatch(t, "i)examiné le [^\s,]+ à \[[^\]]*compl"))
@@ -565,14 +572,8 @@ SignalerElementsManquants(texte)
         if (section = "Constatations médicales")
         {
             vuConstat := true
-            if !(aCompleter && RegExMatch(t, "^-?\s*\[[^\]]*\]\.?$"))
+            if !RegExMatch(t, "^-?\s*\[[^\]]*\]\.?$")
                 constatRemplies := true
-        }
-        ; Ordonnance infirmiere : blanc sur le produit, la dose ou la frequence
-        if RegExMatch(t, "(de|d') ?_{4,}|dose _{4,}|_{4,} fois")
-        {
-            extrait := StrLen(t) > 70 ? SubStr(t, 1, 67) "..." : t
-            manques.Push("Soin infirmier sans produit, dose ou fréquence : " extrait)
         }
     }
     if (vuConstat && !constatRemplies)
@@ -582,8 +583,8 @@ SignalerElementsManquants(texte)
     liste := ""
     for m in manques
         liste .= "- " m "`n"
-    MsgBox("Document collé, mais il manque un élément indispensable à compléter AVANT de signer :`n`n"
-        . liste, "Attention : élément indispensable manquant", "Icon!")
+    MsgBox("Document collé, mais un élément OBLIGATOIRE manque. Complétez-le AVANT de signer :`n`n"
+        . liste, "Attention : élément obligatoire manquant", "Icon!")
 }
 
 ; Liste {libelle, texte} de tous les documents du presse-papiers, dans
