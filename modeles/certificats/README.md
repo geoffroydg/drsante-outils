@@ -3,7 +3,7 @@
 Les modèles sont dans `prompts/heidi_consultation.txt` (déclencheur « 5) CERTIFICAT » et modèle « CERTIFICAT »).
 Collage dans Dr Santé : **Win + clic molette** → menu des documents → cliquer le certificat voulu (les documents déjà collés sont cochés).
 
-## Les 5 modèles
+## Les 6 modèles
 
 | Repère (1re ligne, non collée) | Quand | Base |
 |---|---|---|
@@ -12,6 +12,7 @@ Collage dans Dr Santé : **Win + clic molette** → menu des documents → cliqu
 | EPS — INAPTITUDE | dispense de sport à l'école | Décret n° 88-977 du 11 octobre 1988, arrêté du 13 septembre 1989 (totale / partielle, durée ≤ année scolaire, incapacités fonctionnelles) |
 | ENFANT MALADE — COLLECTIVITÉ | crèche, assistante maternelle, école, cantine, éviction | Crèche : absence > 4 jours, maladie contagieuse (CNAF 2011-105, arrêté du 3 mai 1989) |
 | ENFANT MALADE — PRÉSENCE PARENTALE | justificatif pour l'employeur du parent | Code du travail L1225-61 |
+| VIOLENCES — CERTIFICAT INITIAL | coups, blessures, violences alléguées (plainte) | Structure HAS du certificat médical initial ; blancs « [À COMPLÉTER] » autorisés ; ITT seulement si dictée |
 
 Identité du patient : Heidi écrit directement les macros Dr Santé `{NomPrenomPatient}, né(e) le {DateNaissancePatient},` (remplacées par Dr Santé ; marche aussi en copier-coller manuel). Autre macro disponible : `{AgePatient}`.
 

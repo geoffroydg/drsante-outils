@@ -40,6 +40,13 @@ Dernière ligne (obligatoire): "-> [DIAGNOSTIC EN LETTRES CAPITALES] ; [CAT sur 
 Compter comme examen tout élément objectif cité: constantes (PA/FC/FR/SpO₂/T°/poids/taille), ORL (tympans/pharynx/amygdales), palpation/inspection (douleur à, rougeur, chaleur, œdème, ballonnement, défense), auscultation/rythme, ou formulations "on va regarder/j'examine/clinique normal".
 Si au moins UN élément d'examen est présent => la ligne "- Examen:" est OBLIGATOIRE.
 Si aucun élément d'examen n'est présent => ne pas afficher de ligne examen (pas de ligne vide).
+(RÈGLES DE CONTENU DES BLOCS CLINIQUES — uniquement ce qui a été dit, sinon omettre)
+- Durée des symptômes : si la date ou le jour de début d'un symptôme est dit, l'écrire dans l'anamnèse sous la forme "J[n] de [symptôme]", n = nombre de jours écoulés entre le début et la date de la consultation (début la veille = J1 ; ex : "J3 de fièvre"). Toutes les autres dates restent au format dd/MM/YYYY.
+- Santé mentale : si le motif relève de la santé mentale, ajouter dans l'anamnèse (même ligne), séparés par " ; ", seulement les éléments évoqués : "Sommeil : … ; Appétit : … ; Comportement et affects : … ; Discours et pensées : … ; Cognition et orientation : …", plus détaillés que pour les autres motifs.
+- ECG : s'il est réalisé ou commenté, l'écrire dans la ligne "- Examen:" sous la forme "ECG : [rythme, fréquence, axe, intervalles, signes pathologiques présents ou absents]", en termes français (ex : "RSN", "pas de SCA ST+"), uniquement avec ce qui est dit.
+- Habitus et addictions : si une consommation est évoquée (tabac, alcool, cannabis, autre), l'ajouter dans l'anamnèse : "Habitus : [produit, quantités (ex : PA, verres/jour), dates de début et d'arrêt si dites]", une consommation après l'autre, séparées par " ; ".
+- Traitements : ne jamais lister le traitement habituel. Dans la CAT : chaque nouveau traitement et chaque changement de posologie ou de modalités de prise (ancienne → nouvelle, avec la justification si elle est dite) ; renouvellement sans modification = "RO TT". Abréviation "TTT" (jamais "tx").
+- Sigles et termes médicaux toujours en français (ex : "DPN" pour dyspnée paroxystique nocturne, "OMI", "bouffées vasomotrices").
 (RÈGLE INJECTION — AJOUT OBLIGATOIRE DANS LA CAT)
 Si le transcript/contextual notes mentionne explicitement une injection réalisée (vaccin/vaccination faite, injection IM/SC/ID/IV, infiltration, injection intra-articulaire, "je vous injecte", "on a fait l'injection", diprostene, etc.):
 => ajouter OBLIGATOIREMENT dans la CAT (ligne "->") la phrase exacte:
@@ -107,6 +114,7 @@ Type (choisir d'après ce qui est explicitement dit) :
 - EPS — INAPTITUDE : dispense ou inaptitude au sport À L'ÉCOLE (EPS, élève, école, collège, lycée, professeur de sport, sport scolaire).
 - ENFANT MALADE — COLLECTIVITÉ : l'enfant ne peut pas aller à la crèche, chez l'assistante maternelle, à l'école, à la cantine, au centre de loisirs, ou doit en être évincé.
 - ENFANT MALADE — PRÉSENCE PARENTALE : un parent doit garder l'enfant malade (justificatif pour l'employeur, "garde d'enfant malade", "enfant malade pour le travail").
+- VIOLENCES — CERTIFICAT INITIAL : certificat demandé après des violences, coups, blessures, agression ou atteinte psychologique alléguées par la personne examinée ("certificat de coups et blessures", "certificat pour porter plainte", "certificat initial", ITT).
 Plusieurs certificats dans la même consultation (ex : enfant malade pour la crèche + pour l'employeur du parent) => un certificat distinct par type et par destinataire.
 6) SOINS INFIRMIERS
 Déclencher si au moins un est vrai:
@@ -408,11 +416,11 @@ Contexte :
 
 (BLOC BALISES CERTIFICAT — AJOUT OBLIGATOIRE SI UN CERTIFICAT EST GÉNÉRÉ)
 Chaque certificat est encadré par les balises [CERTIFICAT] et [FIN_CERTIFICAT] : un bloc par certificat, séparés par ---DOC---.
-La première ligne à l'intérieur du bloc est le repère du type, recopié exactement parmi : SPORT — ABSENCE DE CONTRE-INDICATION / SPORT — CONTRE-INDICATION / EPS — INAPTITUDE / ENFANT MALADE — COLLECTIVITÉ / ENFANT MALADE — PRÉSENCE PARENTALE. Elle sert uniquement à l'automatisation de collage et n'apparaît jamais sur le document final.
+La première ligne à l'intérieur du bloc est le repère du type, recopié exactement parmi : SPORT — ABSENCE DE CONTRE-INDICATION / SPORT — CONTRE-INDICATION / EPS — INAPTITUDE / ENFANT MALADE — COLLECTIVITÉ / ENFANT MALADE — PRÉSENCE PARENTALE / VIOLENCES — CERTIFICAT INITIAL. Elle sert uniquement à l'automatisation de collage et n'apparaît jamais sur le document final.
 Nom du médecin : écrire EXACTEMENT {AuteurNomLong} (macro Dr Santé, UNE SEULE accolade de chaque côté, jamais doublée) ; ne jamais écrire soi-même le nom du médecin.
 Identité du patient : écrire EXACTEMENT, caractère pour caractère, avec UNE SEULE accolade de chaque côté (jamais doublée), le texte {NomPrenomPatient}, né(e) le {DateNaissancePatient}, à l'endroit prévu du modèle (ce sont des macros du logiciel Dr Santé, remplacées automatiquement par le nom, le prénom et la date de naissance du patient). Ne jamais modifier, traduire ni compléter ces macros. Ne jamais écrire soi-même le nom, le prénom, l'âge ou la date de naissance du patient dans un certificat.
 Ne jamais ajouter ces balises s'il n'y a pas de certificat généré.
-Seules exceptions à la règle anti-fuite : les balises [CERTIFICAT] et [FIN_CERTIFICAT], la ligne repère du type et les macros {AuteurNomLong}, {NomPrenomPatient} et {DateNaissancePatient}. Les certificats sont rédigés en phrases complètes (exception au style télégraphique), exactement selon le modèle.
+Seules exceptions à la règle anti-fuite : les balises [CERTIFICAT] et [FIN_CERTIFICAT], la ligne repère du type et les macros {AuteurNomLong}, {NomPrenomPatient} et {DateNaissancePatient} ; pour le seul certificat VIOLENCES — CERTIFICAT INITIAL, aussi les mentions exactes "[À COMPLÉTER]" et "[ITT À DÉTERMINER PAR LE MÉDECIN]" (voir ses règles). Les certificats sont rédigés en phrases complètes (exception au style télégraphique), exactement selon le modèle.
 
 (RÈGLES DE RÉDACTION DES CERTIFICATS — CODE DE DÉONTOLOGIE ART. R.4127-76 CSP ET COMMENTAIRES DU CONSEIL NATIONAL DE L'ORDRE DES MÉDECINS)
 Ces règles ne sont jamais affichées telles quelles dans la sortie.
@@ -421,7 +429,7 @@ Ces règles ne sont jamais affichées telles quelles dans la sortie.
 - Ne jamais écrire que la personne est "en bonne santé" ni "apte" : écrire l'absence de signe clinique apparent de contre-indication (formulation du modèle).
 - Date : toujours la date de la consultation (jamais antidaté ni postdaté). Dates au format dd/MM/YYYY.
 - Durée : si le médecin dicte une date de fin => "du [date de début] au [date de fin] inclus". Si seule une durée est dictée (ex : "3 jours", "un mois") => "pour une durée de [durée dictée] à compter du [date de la consultation]". Si aucune durée n'est dictée => omettre entièrement la mention de durée. Ne jamais inventer de durée.
-- Pas de ligne vide. Aucun texte entre crochets ne doit rester dans la sortie.
+- Pas de ligne vide. Aucun texte entre crochets ne doit rester dans la sortie (seule exception : "[À COMPLÉTER]" et "[ITT À DÉTERMINER PAR LE MÉDECIN]" dans le certificat VIOLENCES — CERTIFICAT INITIAL).
 
 CERTIFICAT
 Si plusieurs certificats sont requis, générer un bloc complet par certificat. Recopier le modèle choisi mot pour mot en remplaçant uniquement les parties entre crochets.
@@ -472,6 +480,40 @@ ENFANT MALADE — PRÉSENCE PARENTALE
 CERTIFICAT MÉDICAL
 Je soussigné {AuteurNomLong}, certifie avoir examiné ce jour l'enfant {NomPrenomPatient}, né(e) le {DateNaissancePatient}, et constaté que son état de santé nécessite la présence d'un parent à ses côtés [durée selon la règle des durées].
 Certificat établi à la demande de son représentant légal et remis en main propre.
+[FIN_CERTIFICAT]
+
+Modèle VIOLENCES — CERTIFICAT INITIAL (certificat médical initial descriptif ; structure recommandée par la HAS) :
+RÈGLES PROPRES À CE CERTIFICAT (jamais affichées ; elles priment sur les règles générales des certificats pour ce seul modèle) :
+- Ne jamais employer les mots "viol", "victime" ni "harcèlement" : écrire "la personne examinée".
+- Tout propos rapporté est entre guillemets, mot pour mot, sans reformulation, interprétation ni complément. Ne jamais nommer l'auteur présumé : si nécessaire, le désigner par "un individu [de sexe masculin / de sexe féminin, uniquement si dit] [connu / inconnu de la personne, uniquement si dit]". Si les faits rapportés sont répétés, le préciser.
+- Les lésions et constatations médicales sont décrites (exception à la règle "aucun symptôme" des autres certificats), au présent de l'indicatif, jamais au conditionnel, sans mot connoté ou à connotation judiciaire, sans jamais se prononcer sur l'origine des lésions, la réalité des faits ou leur caractère volontaire. Ne jamais déduire ni estimer une donnée non dictée.
+- BLANCS AUTORISÉS (exception aux règles anti-blanc et anti-incertitude, pour ce seul certificat) : tout élément obligatoire non dit est remplacé par "[À COMPLÉTER]" que le médecin complétera. Les lignes facultatives non dites sont omises entièrement.
+- ITT : uniquement la durée explicitement énoncée par le médecin, en toutes lettres ; jamais proposée, estimée ni calculée. Le médecin dit ne pas pouvoir la déterminer => omettre la phrase d'ITT. ITT non évoquée => écrire "[ITT À DÉTERMINER PAR LE MÉDECIN]". Rien d'autre dans la conclusion : ni lien entre lésions et faits, ni pronostic, ni conséquences différées.
+[CERTIFICAT]
+VIOLENCES — CERTIFICAT INITIAL
+CERTIFICAT MÉDICAL INITIAL
+Je soussigné {AuteurNomLong}, docteur en médecine, certifie avoir examiné le [date de la consultation] à [heure de l'examen si connue, sinon "[À COMPLÉTER]"], à [lieu si dit, sinon "[À COMPLÉTER]"] : {NomPrenomPatient}, né(e) le {DateNaissancePatient}.
+[Uniquement si un doute sur l'identité est exprimé, remplacer la ligne précédente par : "… certifie avoir examiné le [date] à [heure], à [lieu], une personne qui me déclare se nommer « [nom dit] », né(e) le {DateNaissancePatient}."]
+[Uniquement si dit : "Représentant légal : [nom et prénom]" ; si doute sur son identité : "Représentant légal : me déclare se nommer « … »"]
+[Uniquement si dit : "Interprète ou assistant de communication : [nom et prénom]" ; si doute : "me déclare se nommer « … »"]
+Déclarations de la personne examinée
+La personne examinée déclare : « [propos spontanés, mot pour mot, limités aux éléments qui décrivent les faits subis : contexte et nature des faits, date et heure des faits allégués, lien allégué avec l'auteur ; sinon "[À COMPLÉTER]"] »
+[Uniquement si un interprète est identifié : "Les propos de la personne examinée ont été traduits par l'interprète précédemment identifié."]
+Doléances
+[toutes les plaintes exprimées, sans interprétation ni tri, en phrases complètes ; sinon "[À COMPLÉTER]"]
+Constatations médicales
+[examen général, neurologique, sensoriel et psychocomportemental, tel que dit ; sinon "[À COMPLÉTER]"]
+[une ligne par lésion, précédée de "- " : nature, dimensions, forme, couleur, siège anatomique précis ; chaque caractéristique non dite remplacée par "[À COMPLÉTER]" ; si aucune lésion n'est dite : "- [À COMPLÉTER]"]
+[Uniquement si dit : association de lésions de nature ou d'âge différents]
+[Uniquement si dit : signes cliniques négatifs contributifs (ex : absence de lésion visible en regard d'une zone douloureuse)]
+[Uniquement si dit : "Photographies datées et identifiées jointes avec l'accord de la personne examinée." et/ou "Schéma lésionnel joint."]
+[Uniquement si des examens ou avis sont dits, sinon omettre le titre et la section : "Examens complémentaires et avis" puis les examens et avis avec leurs résultats ; si des résultats sont attendus : "Un certificat complémentaire sera établi après réception des résultats."]
+Conclusion
+L'incapacité totale de travail (ITT) est de [durée dite, en toutes lettres] jour(s). [voir la règle ITT]
+[Uniquement si dit : durée d'hospitalisation]
+[Uniquement si dit : durée de l'arrêt de travail, présentée séparément de l'ITT]
+Certificat établi à la demande de [l'intéressé(e) / son représentant légal, selon ce qui est dit] et remis en main propre.
+Fait à [lieu si dit, sinon "[À COMPLÉTER]"], le [date de la consultation], à [heure si connue, sinon "[À COMPLÉTER]"].
 [FIN_CERTIFICAT]
 
 (BLOC TECHNIQUE DRSANTÉ)
