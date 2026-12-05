@@ -536,12 +536,17 @@ CollerDocument(doc, i, heidiText)
     SignalerElementsManquants(doc.texte)
 }
 
-; Apres collage : fenetre d'alerte si le document contient des elements a
-; completer par le medecin ([À COMPLÉTER], ITT a determiner, blancs ________).
+; Apres collage : alerte UNIQUEMENT si un element INDISPENSABLE manque (document
+; invalide ou inutilisable sans lui). Les autres blancs (lieu, doleances,
+; duree d'un soin, dimension d'une lesion...) ne declenchent pas d'alerte.
+;  - certificat initial de violences : ITT (qualification medico-legale),
+;    heure de l'examen, absence totale de constatations medicales ;
+;  - ordonnance infirmiere : produit, dose ou frequence d'un soin.
 SignalerElementsManquants(texte)
 {
     manques := []
     section := ""
+    vuConstat := false, constatRemplies := false
     for ligne in StrSplit(texte, "`n", "`r")
     {
         t := Trim(ligne)
@@ -552,42 +557,33 @@ SignalerElementsManquants(texte)
             section := t
             continue
         }
+        aCompleter := InStr(t, "COMPLÉTER]") || InStr(t, "compléter]") || InStr(t, "COMPLETER]")
         if InStr(t, "DÉTERMINER PAR LE MÉDECIN]") || InStr(t, "déterminer par le médecin]")
+            manques.Push("ITT manquante : sa durée est indispensable au certificat initial")
+        else if (InStr(t, "Je soussigné") = 1 && RegExMatch(t, "i)examiné le [^\s,]+ à \[[^\]]*compl"))
+            manques.Push("Heure de l'examen : mention obligatoire du certificat initial")
+        if (section = "Constatations médicales")
         {
-            manques.Push("ITT MANQUANTE : durée de l'ITT à déterminer et à écrire")
-            continue
+            vuConstat := true
+            if !(aCompleter && RegExMatch(t, "^-?\s*\[[^\]]*\]\.?$"))
+                constatRemplies := true
         }
-        if !(InStr(t, "COMPLÉTER]") || InStr(t, "compléter]") || InStr(t, "COMPLETER]") || InStr(t, "____"))
-            continue
-        extrait := StrLen(t) > 70 ? SubStr(t, 1, 67) "..." : t
-        if (InStr(t, "Je soussigné") = 1)
-            quoi := "Date, heure ou lieu de l'examen"
-        else if (InStr(t, "Fait à") = 1)
-            quoi := "Lieu ou heure de rédaction"
-        else if (InStr(t, "Certificat établi") = 1)
-            quoi := "Demandeur du certificat"
-        else if (section = "Déclarations de la personne examinée")
-            quoi := "Déclarations de la personne examinée"
-        else if (section = "Doléances")
-            quoi := "Doléances"
-        else if (section = "Constatations médicales" && SubStr(t, 1, 2) = "- ")
-            quoi := "Lésion : " extrait
-        else if (section = "Constatations médicales")
-            quoi := "Examen clinique (général, neurologique, psychocomportemental)"
-        else if InStr(t, "____")
-            quoi := "Ordonnance : " extrait
-        else
-            quoi := extrait
-        manques.Push(quoi)
+        ; Ordonnance infirmiere : blanc sur le produit, la dose ou la frequence
+        if RegExMatch(t, "(de|d') ?_{4,}|dose _{4,}|_{4,} fois")
+        {
+            extrait := StrLen(t) > 70 ? SubStr(t, 1, 67) "..." : t
+            manques.Push("Soin infirmier sans produit, dose ou fréquence : " extrait)
+        }
     }
+    if (vuConstat && !constatRemplies)
+        manques.Push("Aucune constatation médicale : le certificat ne décrit aucun examen ni lésion")
     if (manques.Length = 0)
         return
     liste := ""
     for m in manques
         liste .= "- " m "`n"
-    MsgBox("Document collé, mais il manque des éléments à compléter AVANT de signer :`n`n"
-        . liste "`nIls sont signalés dans le document par [À COMPLÉTER] ou ________.",
-        "Attention : éléments à compléter", "Icon!")
+    MsgBox("Document collé, mais il manque un élément indispensable à compléter AVANT de signer :`n`n"
+        . liste, "Attention : élément indispensable manquant", "Icon!")
 }
 
 ; Liste {libelle, texte} de tous les documents du presse-papiers, dans
