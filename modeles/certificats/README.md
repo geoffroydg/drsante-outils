@@ -3,7 +3,7 @@
 Les modèles sont dans `prompts/heidi_consultation.txt` (déclencheur « 5) CERTIFICAT » et modèle « CERTIFICAT »).
 Collage dans Dr Santé : **Win + clic molette** → menu des documents → cliquer le certificat voulu (les documents déjà collés sont cochés).
 
-## Les 7 modèles
+## Les 8 modèles
 
 | Repère (1re ligne, non collée) | Quand | Base |
 |---|---|---|
@@ -14,6 +14,7 @@ Collage dans Dr Santé : **Win + clic molette** → menu des documents → cliqu
 | ENFANT MALADE — PRÉSENCE PARENTALE | justificatif pour l'employeur du parent | Code du travail L1225-61 |
 | VIOLENCES — CERTIFICAT INITIAL | coups, blessures, violences alléguées (plainte) | Structure HAS du certificat médical initial ; blancs « [À COMPLÉTER] » autorisés ; ITT seulement si dictée |
 | CRÈCHE — ADMISSION | entrée en crèche, micro-crèche, assistante maternelle | Obligatoire (CSP art. R. 2324-39-1, tableau CNOM 04/2025) : absence de contre-indication à l'accueil en collectivité |
+| CANTINE — RÉGIME ALIMENTAIRE | allergie, intolérance, régime pour la cantine | Nécessaire si régime spécial (tableau CNOM) ; aliments ou régime obligatoires |
 
 Identité du patient : Heidi écrit directement les macros Dr Santé `{NomPrenomPatient}, né(e) le {DateNaissancePatient},` (remplacées par Dr Santé ; marche aussi en copier-coller manuel). Autre macro disponible : `{AgePatient}`.
 

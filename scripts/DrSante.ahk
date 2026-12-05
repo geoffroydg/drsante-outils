@@ -467,7 +467,7 @@ MenuDocumentsDrSante()
     if (docs.Length = 0)
     {
         MsgBox("Aucun document trouve dans le presse-papiers"
-            . " (kine, soins infirmiers, orthophonie, podologie, certificat, imagerie).`n`n"
+            . " (kine, soins infirmiers, orthophonie, podologie, orthoptie, materiel, APA, psychologue, certificat, imagerie).`n`n"
             . "Rien n'a ete colle dans Dr Sante.`n`n"
             . "Verifiez que vous avez copie la synthese complete depuis Heidi,"
             . " que Heidi a bien genere ces documents, et que le prompt Heidi est a jour."
@@ -534,6 +534,8 @@ CollerDocument(doc, i, heidiText)
     DOCS_COLLES[i] := true
     CopierPressePapiersPrive(heidiText)
     SignalerElementsManquants(doc.texte)
+    if (doc.HasOwnProp("kind") && doc.kind = "materiel")
+        AlerterPrimoPrescription(doc.texte)
 }
 
 ; Apres collage : alerte UNIQUEMENT si un element OBLIGATOIRE manque (document
@@ -587,8 +589,40 @@ SignalerElementsManquants(texte)
         . liste, "Attention : élément obligatoire manquant", "Icon!")
 }
 
+;---------------------------------------------------------------
+; Matériel médical : vigilance si un matériel dont la PREMIÈRE prescription
+; est réservée à un spécialiste est prescrit sans la mention "Renouvellement".
+; Rien n'est modifié dans le document ; simple fenêtre d'information.
+;---------------------------------------------------------------
+AlerterPrimoPrescription(texte)
+{
+    if RegExMatch(texte, "im)^\s*Renouvellement\s*$")
+        return
+    regles := [
+        ["i)pression positive continue|\bPPC\b", "Pression positive continue (PPC) : médecin formé à la médecine du sommeil"],
+        ["i)oxyg[eé]noth[eé]rapie|concentrateur d.oxyg", "Oxygénothérapie de longue durée : pneumologue"],
+        ["i)capteur|mesure continue du glucose|glucose en continu|freestyle|dexcom", "Capteur de glucose en continu : diabétologue (ou pédiatre expérimenté en diabétologie)"],
+        ["i)pompe à insuline|pompe a insuline", "Pompe à insuline : diabétologue"],
+        ["i)fauteuil roulant [eé]lectrique|fauteuil.{0,30}sur mesure|verticalisateur", "Fauteuil roulant électrique ou sur mesure : médecin de médecine physique et de réadaptation ou équipe spécialisée"],
+        ["i)chaussures? (orthop[eé]diques?|th[eé]rapeutiques?).{0,20}sur mesure|podo-orth", "Chaussures orthopédiques sur mesure : médecin spécialiste"],
+        ["i)neurostimulat|\bTENS\b", "Neurostimulateur électrique transcutané : structure douleur chronique"],
+        ["i)corset|proth[eè]se", "Grand appareillage (corset, prothèse) : médecin spécialiste"]
+    ]
+    trouves := ""
+    for r in regles
+        if RegExMatch(texte, r[1])
+            trouves .= "- " r[2] "`n"
+    if (trouves = "")
+        return
+    MsgBox("Vigilance : pour ce matériel, la PREMIÈRE prescription est en principe réservée à :`n`n"
+        . trouves "`nLe médecin généraliste peut en principe seulement la renouveler. S'il s'agit d'un"
+        . " renouvellement, ajoutez la mention « Renouvellement » (ou dites-le en consultation).",
+        "Vigilance : primo-prescription", "Icon!")
+}
+
 ; Liste {libelle, texte} de tous les documents du presse-papiers, dans
-; l'ordre : kine, soins infirmiers, orthophonie, podologie, certificats, imagerie.
+; l'ordre : kine, soins infirmiers, orthophonie, podologie, orthoptie, materiel,
+; APA, psychologue, certificats, imagerie.
 ListerDocuments(heidiText)
 {
     docs := []
@@ -610,6 +644,20 @@ ListerDocuments(heidiText)
     for i, b in blocs
         docs.Push({libelle: "Podologie" (blocs.Length > 1 ? " " i "/" blocs.Length : "")
             . " — " ResumeLigne(RegExReplace(b, "^[^\n]*\n")), texte: StrReplace(b, "**", "")})
+
+    for b in ExtractBlocks(heidiText, "ORTHOPTIE")
+        docs.Push({libelle: "Orthoptie", texte: StrReplace(b, "**", "")})
+
+    blocs := ExtractBlocks(heidiText, "MATERIEL")
+    for i, b in blocs
+        docs.Push({libelle: "Matériel médical" (blocs.Length > 1 ? " " i "/" blocs.Length : "")
+            . " — " ResumeLigne(RegExReplace(b, "i)^\s*Renouvellement\s*\r?\n")), texte: StrReplace(b, "**", ""), kind: "materiel"})
+
+    for b in ExtractBlocks(heidiText, "APA")
+        docs.Push({libelle: "Activité physique adaptée", texte: StrReplace(b, "**", "")})
+
+    for b in ExtractBlocks(heidiText, "PSY")
+        docs.Push({libelle: "Psychologue (Mon soutien psy)", texte: StrReplace(b, "**", "")})
 
     for b in ExtractBlocks(heidiText, "CERTIFICAT")
     {
@@ -670,7 +718,7 @@ BuildCertificatParts(brut)
     for i, l in lignes
     {
         t := Trim(l)
-        if (i = 1 && RegExMatch(t, "i)^(SPORT|EPS|ENFANT MALADE|VIOLENCES|CRÈCHE|CRECHE)\s*[—–-]"))
+        if (i = 1 && RegExMatch(t, "i)^(SPORT|EPS|ENFANT MALADE|VIOLENCES|CRÈCHE|CRECHE|CANTINE)\s*[—–-]"))
         {
             typeCert := t
             continue
