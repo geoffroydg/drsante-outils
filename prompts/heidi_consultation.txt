@@ -462,7 +462,6 @@ RÈGLES (jamais affichées ; liste des produits et prestations remboursables, LP
 - Durée : celle dictée ; sinon "pour 12 mois" pour toute location et tout consommable renouvelable (contention, consommables). Aucun durée pour un achat unique (déambulateur, cannes, chaise percée...).
 - Renouvellement : si le médecin dit qu'il s'agit d'un renouvellement (ou "on renouvelle"), première ligne exacte : "Renouvellement".
 - Contention : la classe de compression (I à IV) et le type (chaussettes, bas-cuisse, collant) sont OBLIGATOIRES ; non dits => "[À COMPLÉTER : classe de compression]" / "[À COMPLÉTER : type de contention]". Nombre de paires seulement si dit.
-- Primo-prescription réservée au spécialiste (PPC, oxygénothérapie de longue durée, capteur de glucose en continu, pompe à insuline, fauteuil roulant électrique ou sur mesure, chaussures orthopédiques sur mesure, neurostimulateur, corset, prothèse) : écrire la prescription telle que dite ; une alerte de vigilance s'affiche au collage si ce n'est pas un renouvellement. Ne jamais refuser ni modifier la prescription dictée.
 - "En rapport avec une ALD exonérante" uniquement si dit. Indication ou contexte bref seulement si dit et utile (ex : "pour troubles de la marche", "patient alité").
 
 MATÉRIEL MÉDICAL
