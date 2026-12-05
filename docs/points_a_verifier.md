@@ -1,6 +1,6 @@
 # Points à vérifier
 
-1. **Prompt Heidi** : comparer `prompts/heidi_consultation.txt` avec la version v8 utilisée dans Heidi. La ligne « Drapeau rouge = gras + souligné HTML exactement : » doit se terminer par la balise `<u>**texte**</u>` (les balises HTML ont pu disparaître à la copie depuis le projet).
+1. **Prompt Heidi / drapeaux rouges** : RÉGLÉ — le prompt contient bien `<u>**texte**</u>` et le soulignement s'affiche dans Heidi (vérifié par le médecin). Prompt allégé de 91 000 à 57 000 caractères (règles communes regroupées en tête : balises, macros, éléments obligatoires).
 2. **Certificat d'inaptitude** : CORRIGÉ — décret n° 88-977 du 11 octobre 1988 (vérifié : arrêté du 13 septembre 1989 et tableau CNOM 04/2025). Il ne concerne que l'EPS : retiré du certificat de contre-indication au sport en club.
 3. **Postes de confrères** : les raccourcis AHK dépendent de la disposition des champs de Dr Santé (nombre de tabulations). À tester sur chaque poste.
 4. **Étiquettes** : nécessitent P-touch Editor + SDK b-PAC et le modèle `.lbx` sur le poste concerné.
