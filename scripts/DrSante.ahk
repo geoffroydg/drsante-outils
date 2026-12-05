@@ -467,7 +467,7 @@ MenuDocumentsDrSante()
     if (docs.Length = 0)
     {
         MsgBox("Aucun document trouve dans le presse-papiers"
-            . " (kine, soins infirmiers, certificat, imagerie).`n`n"
+            . " (kine, soins infirmiers, orthophonie, certificat, imagerie).`n`n"
             . "Rien n'a ete colle dans Dr Sante.`n`n"
             . "Verifiez que vous avez copie la synthese complete depuis Heidi,"
             . " que Heidi a bien genere ces documents, et que le prompt Heidi est a jour."
@@ -588,7 +588,7 @@ SignalerElementsManquants(texte)
 }
 
 ; Liste {libelle, texte} de tous les documents du presse-papiers, dans
-; l'ordre : kine, soins infirmiers, certificats, imagerie.
+; l'ordre : kine, soins infirmiers, orthophonie, certificats, imagerie.
 ListerDocuments(heidiText)
 {
     docs := []
@@ -602,6 +602,9 @@ ListerDocuments(heidiText)
     for i, b in blocs
         docs.Push({libelle: "Soins infirmiers" (blocs.Length > 1 ? " " i "/" blocs.Length : "")
             . " — " ResumeLigne(b), texte: StrReplace(b, "**", "")})
+
+    for b in ExtractBlocks(heidiText, "ORTHOPHONIE")
+        docs.Push({libelle: "Orthophonie", texte: StrReplace(b, "**", "")})
 
     for b in ExtractBlocks(heidiText, "CERTIFICAT")
     {
@@ -662,7 +665,7 @@ BuildCertificatParts(brut)
     for i, l in lignes
     {
         t := Trim(l)
-        if (i = 1 && RegExMatch(t, "i)^(SPORT|EPS|ENFANT MALADE|VIOLENCES)\s*[—–-]"))
+        if (i = 1 && RegExMatch(t, "i)^(SPORT|EPS|ENFANT MALADE|VIOLENCES|CRÈCHE|CRECHE)\s*[—–-]"))
         {
             typeCert := t
             continue

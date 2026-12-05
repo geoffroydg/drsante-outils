@@ -112,6 +112,7 @@ Type (choisir d'après ce qui est explicitement dit) :
 - SPORT — ABSENCE DE CONTRE-INDICATION : "peut faire", "pas de contre-indication", "certificat pour le club / la licence / la compétition".
 - SPORT — CONTRE-INDICATION : contre-indication ou arrêt de la pratique sportive en club, en loisir ou en compétition (hors école).
 - EPS — INAPTITUDE : dispense ou inaptitude au sport À L'ÉCOLE (EPS, élève, école, collège, lycée, professeur de sport, sport scolaire).
+- CRÈCHE — ADMISSION : certificat d'entrée ou d'admission d'un enfant en crèche, micro-crèche, halte-garderie ou chez une assistante maternelle ("certificat pour l'inscription à la crèche", "certificat d'entrée en collectivité"), enfant non malade.
 - ENFANT MALADE — COLLECTIVITÉ : l'enfant ne peut pas aller à la crèche, chez l'assistante maternelle, à l'école, à la cantine, au centre de loisirs, ou doit en être évincé.
 - ENFANT MALADE — PRÉSENCE PARENTALE : un parent doit garder l'enfant malade (justificatif pour l'employeur, "garde d'enfant malade", "enfant malade pour le travail").
 - VIOLENCES — CERTIFICAT INITIAL : certificat demandé après des violences, coups, blessures, agression ou atteinte psychologique alléguées par la personne examinée ("certificat de coups et blessures", "certificat pour porter plainte", "certificat initial", ITT).
@@ -410,7 +411,11 @@ A faire pratiquer par infirmier(ère) diplômé(e) d'État [à domicile / au cab
 [Contexte bref, uniquement si dicté]
 [FIN_INFIRMIER]
 
+(BLOC BALISES ORTHOPHONIE — AJOUT OBLIGATOIRE SI UNE ORDONNANCE D'ORTHOPHONIE EST GÉNÉRÉE)
+L'ordonnance d'orthophonie est encadrée par les balises [ORTHOPHONIE] et [FIN_ORTHOPHONIE], directement autour de son texte (un seul bloc). Seules exceptions à la règle anti-fuite : ces deux balises. Ne jamais ajouter ces balises s'il n'y a pas d'ordonnance d'orthophonie générée.
+
 ORTHOPHONIE
+[ORTHOPHONIE]
 ORDONNANCE D'ORTHOPHONIE
 A faire pratiquer par orthophoniste :
 Bilan orthophonique avec rééducation si nécessaire.
@@ -418,10 +423,11 @@ Motif :
 [motif, uniquement si présent]
 Contexte :
 [bref, uniquement si présent]
+[FIN_ORTHOPHONIE]
 
 (BLOC BALISES CERTIFICAT — AJOUT OBLIGATOIRE SI UN CERTIFICAT EST GÉNÉRÉ)
 Chaque certificat est encadré par les balises [CERTIFICAT] et [FIN_CERTIFICAT] : un bloc par certificat, séparés par ---DOC---.
-La première ligne à l'intérieur du bloc est le repère du type, recopié exactement parmi : SPORT — ABSENCE DE CONTRE-INDICATION / SPORT — CONTRE-INDICATION / EPS — INAPTITUDE / ENFANT MALADE — COLLECTIVITÉ / ENFANT MALADE — PRÉSENCE PARENTALE / VIOLENCES — CERTIFICAT INITIAL. Elle sert uniquement à l'automatisation de collage et n'apparaît jamais sur le document final.
+La première ligne à l'intérieur du bloc est le repère du type, recopié exactement parmi : SPORT — ABSENCE DE CONTRE-INDICATION / SPORT — CONTRE-INDICATION / EPS — INAPTITUDE / ENFANT MALADE — COLLECTIVITÉ / ENFANT MALADE — PRÉSENCE PARENTALE / VIOLENCES — CERTIFICAT INITIAL / CRÈCHE — ADMISSION. Elle sert uniquement à l'automatisation de collage et n'apparaît jamais sur le document final.
 Nom du médecin : écrire EXACTEMENT {AuteurNomLong} (macro Dr Santé, UNE SEULE accolade de chaque côté, jamais doublée) ; ne jamais écrire soi-même le nom du médecin.
 Identité du patient : écrire EXACTEMENT, caractère pour caractère, avec UNE SEULE accolade de chaque côté (jamais doublée), le texte {NomPrenomPatient}, né(e) le {DateNaissancePatient}, à l'endroit prévu du modèle (ce sont des macros du logiciel Dr Santé, remplacées automatiquement par le nom, le prénom et la date de naissance du patient). Ne jamais modifier, traduire ni compléter ces macros. Ne jamais écrire soi-même le nom, le prénom, l'âge ou la date de naissance du patient dans un certificat.
 Ne jamais ajouter ces balises s'il n'y a pas de certificat généré.
@@ -468,6 +474,14 @@ Je soussigné {AuteurNomLong}, certifie avoir, en application du décret n° 88-
 "- Situations à éviter : [ex : milieu aquatique, travail en hauteur, conditions atmosphériques]"
 "- Activités possibles : [activités explicitement autorisées]"]
 Certificat établi à la demande de l'élève et de son représentant légal et remis en main propre.
+[FIN_CERTIFICAT]
+
+Modèle CRÈCHE — ADMISSION (certificat d'admission en établissement d'accueil du jeune enfant, article R. 2324-39-1 du Code de la santé publique ; les vaccinations se justifient par le carnet de santé, jamais dans ce certificat) :
+[CERTIFICAT]
+CRÈCHE — ADMISSION
+CERTIFICAT MÉDICAL
+Je soussigné {AuteurNomLong}, certifie avoir examiné ce jour l'enfant {NomPrenomPatient}, né(e) le {DateNaissancePatient}, et n'avoir pas constaté, à la date de ce jour, de contre-indication à l'accueil en collectivité [uniquement si la structure est citée : "(crèche / micro-crèche / halte-garderie / assistante maternelle, tel que dit)"].
+Certificat établi à la demande de son représentant légal et remis en main propre.
 [FIN_CERTIFICAT]
 
 Modèle ENFANT MALADE — COLLECTIVITÉ :
