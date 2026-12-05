@@ -67,7 +67,7 @@ foreach ($r in $script:RaccourcisDef) {
     $y += 40
 }
 $lblAideRac = Add-Ctrl 'Label' $gr 16 ($y + 8) 398 80 ("Les imports et le menu des documents ne fonctionnent que dans la fenêtre Dr Santé. " +
-    "Le menu des documents (kiné, soins infirmiers, certificats, imagerie) s'ouvre sous la souris : un clic colle le document choisi.")
+    "Le menu des documents (courriers, ordonnances, certificats) s'ouvre sous la souris : un clic colle le document choisi.")
 $lblAideRac.ForeColor = $script:Theme.TexteDoux
 $btnRac = Add-Bouton $gr 16 396 220 'Modifier les raccourcis'
 

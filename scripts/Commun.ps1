@@ -324,8 +324,7 @@ function Repair-DossierPatient {
 $script:RaccourcisDef = @(
     [pscustomobject]@{ Cle = 'adulte';    Defaut = '^MButton';  Nom = 'Consultation adulte' }
     [pscustomobject]@{ Cle = 'enfant';    Defaut = '!MButton';  Nom = 'Consultation enfant' }
-    [pscustomobject]@{ Cle = 'courrier';  Defaut = '+MButton';  Nom = "Courrier d'adressage" }
-    [pscustomobject]@{ Cle = 'documents'; Defaut = '#MButton'; Nom = 'Menu des documents' }
+    [pscustomobject]@{ Cle = 'courrier';  Defaut = '+MButton';  Nom = 'Menu des documents' }
     [pscustomobject]@{ Cle = 'vider';     Defaut = '^!v';       Nom = 'Vider le dossier patient' }
 )
 

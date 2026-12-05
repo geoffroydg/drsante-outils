@@ -1,7 +1,7 @@
 # Certificats médicaux
 
 Les modèles sont dans `prompts/heidi_consultation.txt` (déclencheur « 5) CERTIFICAT » et modèle « CERTIFICAT »).
-Collage dans Dr Santé : **Win + clic molette** → menu des documents → cliquer le certificat voulu (les documents déjà collés sont cochés).
+Collage dans Dr Santé : **Maj + clic molette** → menu des documents → cliquer le certificat voulu (les documents déjà collés sont cochés).
 
 ## Les 8 modèles
 

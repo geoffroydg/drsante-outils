@@ -10,16 +10,13 @@
 ;
 ; CTRL  + CLIC MOLETTE      = Consultation ADULTE
 ; ALT   + CLIC MOLETTE      = Consultation ENFANT (+ etiquette si activee)
-; MAJ   + CLIC MOLETTE      = Courrier d'adressage (1 courrier par appui)
-; WIN   + CLIC MOLETTE      = Menu des autres documents : kine, soins
-;                             infirmiers, certificat, imagerie (clic = collage ;
-;                             colle directement s'il n'y en a qu'un)
+; MAJ   + CLIC MOLETTE      = Menu de TOUS les documents : courriers, ordonnances,
+;                             certificats (clic = collage ; colle directement
+;                             s'il n'y en a qu'un)
 ; CTRL+ALT+V                = Vide definitivement le dossier patient
 ;
-; Plusieurs courriers dans la meme consultation : chacun va dans un document
-; Dr Sante SEPARE (a creer entre deux appuis). Tant que le presse-papiers ne
-; change pas, chaque appui colle le suivant. Dans le menu des documents, ceux
-; deja colles sont coches.
+; Plusieurs documents dans la meme consultation : chacun va dans un document
+; Dr Sante SEPARE. Dans le menu, les documents deja colles sont coches.
 ;
 ; REGLAGES PROPRES A CHAQUE ORDINATEUR : fichier config.ini
 ;   %APPDATA%\DrSanteOutils\config.ini  (cree par l'installateur,
@@ -40,8 +37,6 @@ global LBX_TEMP_DIR     := A_Temp "\EtiquettesDrSante"
 global MARQUEUR_PATIENT := ".dossier_patient_drsante"   ; cree par l'installation
 
 ; Etat des "curseurs" (courrier / kine / infirmier courant). Geres par le script.
-global COURRIER_STATE_TEXT := ""
-global COURRIER_STATE_INDEX := 0
 ; Menu des documents : documents deja colles pour le presse-papiers courant
 global DOCS_STATE_TEXT := ""
 global DOCS_COLLES := Map()
@@ -64,8 +59,7 @@ global CERTIFICAT_MACRO_IDENTITE := "{NomPrenomPatient}, né(e) le {DateNaissanc
 global RACCOURCIS := [
     {cle: "adulte",    defaut: "^MButton",  drsante: true,  nom: "Consultation adulte",            action: (*) => ImportDrSante("adulte")},
     {cle: "enfant",    defaut: "!MButton",  drsante: true,  nom: "Consultation enfant",            action: (*) => ImportDrSante("enfant")},
-    {cle: "courrier",  defaut: "+MButton",  drsante: true,  nom: "Courrier d'adressage",           action: (*) => ImportCourrierDrSante()},
-    {cle: "documents", defaut: "#MButton", drsante: true, nom: "Menu des documents",            action: (*) => MenuDocumentsDrSante()},
+    {cle: "courrier",  defaut: "+MButton",  drsante: true,  nom: "Menu des documents",             action: (*) => MenuDocumentsDrSante()},
     {cle: "vider",     defaut: "^!v",       drsante: false, nom: "Vider le dossier patient",       action: (*) => ViderDossierPatient()}
 ]
 ActiverRaccourcis()
@@ -375,85 +369,8 @@ ImportDrSante(mode)
 }
 
 ;===================================================================
-; IMPORT COURRIER D'ADRESSAGE  (Maj + clic molette)
-; La ligne d'identite patient (macros Dr Sante) est inseree par CE script.
-;===================================================================
-ImportCourrierDrSante()
-{
-    global COURRIER_STATE_TEXT, COURRIER_STATE_INDEX
-
-    PrepareSend()
-    heidiText := A_Clipboard
-
-    if !InStr(heidiText,"[COURRIER]") or !InStr(heidiText,"[FIN_COURRIER]")
-    {
-        try BlockInput(false)
-        MsgBox("Le presse-papiers ne contient pas de courrier balise"
-            . " (balises [COURRIER]...[FIN_COURRIER] introuvables).`n`n"
-            . "Import annule : rien n'a ete colle dans Dr Sante.`n`n"
-            . "Verifiez que le prompt Heidi genere bien ces balises autour"
-            . " du courrier, et qu'un courrier a effectivement ete declenche"
-            . " dans cette consultation.",
-            "Import annule", "Icon!")
-        return
-    }
-
-    courriersBruts := ExtractAllCourriers(heidiText)
-    nbCourriers := courriersBruts.Length
-
-    if (nbCourriers = 0)
-    {
-        try BlockInput(false)
-        MsgBox("Balises [COURRIER] trouvees mais contenu vide. Rien n'a ete colle.",
-            "Import annule", "Icon!")
-        return
-    }
-
-    wrapped := false
-    if (heidiText = COURRIER_STATE_TEXT)
-    {
-        COURRIER_STATE_INDEX += 1
-        if (COURRIER_STATE_INDEX > nbCourriers)
-        {
-            COURRIER_STATE_INDEX := 1
-            wrapped := true
-        }
-    }
-    else
-    {
-        COURRIER_STATE_TEXT := heidiText
-        COURRIER_STATE_INDEX := 1
-    }
-
-    p := BuildCourrierParts(courriersBruts[COURRIER_STATE_INDEX])
-
-    if (nbCourriers > 1)
-    {
-        msg := wrapped
-            ? ("Retour au courrier 1/" nbCourriers " - tous avaient deja ete"
-                . " colles, on recommence.")
-            : ("Courrier " COURRIER_STATE_INDEX "/" nbCourriers " ("
-                . p.specialite ") colle dans ce document.")
-        ShowCourrierTooltip(msg)
-    }
-
-    try
-        PasteToField(p.corps)
-    catch as err
-    {
-        try BlockInput(false)
-        CopierPressePapiersPrive(heidiText)
-        MessageCollageInterrompu(err)
-        return
-    }
-    finally
-        try BlockInput(false)
-    CopierPressePapiersPrive(heidiText)
-}
-
-;===================================================================
-; MENU DES DOCUMENTS  (Win + clic molette)
-; Kine, soins infirmiers, certificats, imagerie : un menu sous la souris
+; MENU DES DOCUMENTS  (Maj + clic molette)
+; Courriers, ordonnances, certificats : un menu sous la souris
 ; liste les documents trouves dans le presse-papiers ; un clic colle le
 ; document choisi. Un seul document => collage direct, sans menu.
 ;===================================================================
@@ -467,11 +384,10 @@ MenuDocumentsDrSante()
     if (docs.Length = 0)
     {
         MsgBox("Aucun document trouve dans le presse-papiers"
-            . " (kine, soins infirmiers, orthophonie, podologie, orthoptie, materiel, APA, psychologue, certificat, imagerie).`n`n"
+            . " (courrier, kine, soins infirmiers, orthophonie, podologie, orthoptie, materiel, APA, psychologue, certificat, imagerie).`n`n"
             . "Rien n'a ete colle dans Dr Sante.`n`n"
             . "Verifiez que vous avez copie la synthese complete depuis Heidi,"
-            . " que Heidi a bien genere ces documents, et que le prompt Heidi est a jour."
-            . "`n(Le courrier se colle avec son propre raccourci.)",
+            . " que Heidi a bien genere ces documents, et que le prompt Heidi est a jour.",
             "Import annule", "Icon!")
         return
     }
@@ -588,11 +504,19 @@ SignalerElementsManquants(texte)
 }
 
 ; Liste {libelle, texte} de tous les documents du presse-papiers, dans
-; l'ordre : kine, soins infirmiers, orthophonie, podologie, orthoptie, materiel,
+; l'ordre : courriers, kine, soins infirmiers, orthophonie, podologie, orthoptie, materiel,
 ; APA, psychologue, certificats, imagerie.
 ListerDocuments(heidiText)
 {
     docs := []
+
+    blocs := ExtractBlocks(heidiText, "COURRIER")
+    for i, b in blocs
+    {
+        p := BuildCourrierParts(b)
+        docs.Push({libelle: "Courrier" (blocs.Length > 1 ? " " i "/" blocs.Length : "")
+            . (p.specialite != "" ? " — " p.specialite : ""), texte: p.corps})
+    }
 
     blocs := ExtractBlocks(heidiText, "KINE")
     for i, b in blocs

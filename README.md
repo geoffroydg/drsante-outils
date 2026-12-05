@@ -27,8 +27,8 @@ Rien à installer : télécharger **[DrSante-Portable.zip](https://github.com/ge
 
 ## Au quotidien
 
-- À l'ouverture de Windows, si une nouvelle version est publiée : une fenêtre propose de l'installer (Oui / Non), sinon reproposée au démarrage suivant. Si le prompt Heidi a changé, elle propose d'ouvrir Dr Santé outils pour le copier.
-- Raccourcis par défaut (dans Dr Santé ; modifiables dans la fenêtre Dr Santé outils) : Ctrl+clic molette = consultation adulte · Alt+clic molette = enfant · Maj+clic molette = courrier · Win+clic molette = menu des autres documents (kiné, soins infirmiers, certificat, imagerie : un clic colle le document choisi) · Ctrl+Alt+V = vider le dossier patient.
+- À l'ouverture de Windows, une nouvelle version publiée s'installe automatiquement. Si le prompt Heidi a changé, une fenêtre propose d'ouvrir Dr Santé outils pour le copier.
+- Raccourcis par défaut (dans Dr Santé ; modifiables dans la fenêtre Dr Santé outils) : Ctrl+clic molette = consultation adulte · Alt+clic molette = enfant · Maj+clic molette = menu de tous les documents (courriers, ordonnances, certificats : un clic colle le document choisi) · Ctrl+Alt+V = vider le dossier patient.
 
 ## Pour l'administrateur
 

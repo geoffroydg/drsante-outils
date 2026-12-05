@@ -16,8 +16,7 @@ PREMIERE FOIS : PROMPT HEIDI
 RACCOURCIS (dans Dr Sante)
   Ctrl + clic molette     consultation adulte
   Alt + clic molette      consultation enfant
-  Maj + clic molette      courrier
-  Win + clic molette      menu des autres documents
+  Maj + clic molette      menu des documents (courriers, ordonnances, certificats)
   Ctrl + Alt + V          vider le dossier patient (s'il a ete choisi)
 
 REGLAGES ET MISES A JOUR

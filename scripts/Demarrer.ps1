@@ -17,19 +17,11 @@ if ($Manuel) { Open-Outil; exit }
 $info = $null
 try { $info = Get-UpdateInfo } catch { }   # hors ligne : silencieux
 
+# Installee automatiquement, sans question ; en cas d'echec (hors ligne...),
+# simple nouvel essai au demarrage suivant.
 $promptChange = $false
 if ($info -and $info.Disponible) {
-    $rep = [System.Windows.Forms.MessageBox]::Show(
-        "Une nouvelle version des outils Dr Sante est disponible.`n`nL'installer maintenant ? (quelques secondes)",
-        $titre, 'YesNo', 'Question')
-    if ($rep -eq 'Yes') {
-        try { $promptChange = Install-Update $info.Remote }
-        catch {
-            [System.Windows.Forms.MessageBox]::Show(
-                "La mise a jour a echoue : $($_.Exception.Message)`n`nElle sera reproposee au prochain demarrage.",
-                $titre, 'OK', 'Warning') | Out-Null
-        }
-    }
+    try { $promptChange = Install-Update $info.Remote } catch { }
 }
 
 # --- 2) (Re)lancement des outils -------------------------------------------

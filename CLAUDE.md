@@ -13,7 +13,7 @@ Projet : outils d'un médecin généraliste (Reims) pour automatiser Heidi (tran
 - Version portable : `portable.txt` à la racine ⇒ réglages dans `reglages/` (pas `%APPDATA%`), AutoHotkey fourni (`DrSante.exe`), pas de tâche planifiée. Zip fabriqué par `.github/workflows/portable.yml`.
 - Sécurité : voir `docs/securite.md` (garde-fous du dossier patient, source des mises à jour figée dans `Commun.ps1`, collage limité à la fenêtre Dr Santé).
 
-Raccourcis : Maj+clic molette = courrier ; tous les autres documents passent par le menu Win+clic molette (`MenuDocumentsDrSante` / `ListerDocuments` dans `scripts/DrSante.ahk`). Un nouveau document = une nouvelle balise ajoutée à `ListerDocuments`, pas un nouveau raccourci.
+Raccourcis : Maj+clic molette = menu de TOUS les documents, courriers compris (plus de Win+clic molette) (`MenuDocumentsDrSante` / `ListerDocuments` dans `scripts/DrSante.ahk`). Un nouveau document = une nouvelle balise ajoutée à `ListerDocuments`, pas un nouveau raccourci.
 
 ## Style de travail attendu
 
@@ -21,7 +21,7 @@ Réponses courtes. Quand une action de l'utilisateur est nécessaire : texte exa
 
 ## Prochaines étapes (dans cet ordre)
 
-1. `modeles/certificats/` : FAIT (5 modèles dans le prompt, balises `[CERTIFICAT]`, menu Win+clic molette). Reste : test réel dans Heidi et Dr Santé, autres certificats si besoin.
-2. `modeles/examens/` : imagerie FAITE (balises `[IMAGERIE]`, menu Win+clic molette). Reste : biologie si souhaitée, test réel.
+1. `modeles/certificats/` : FAIT (5 modèles dans le prompt, balises `[CERTIFICAT]`, menu Maj+clic molette). Reste : test réel dans Heidi et Dr Santé, autres certificats si besoin.
+2. `modeles/examens/` : imagerie FAITE (balises `[IMAGERIE]`, menu Maj+clic molette). Reste : biologie si souhaitée, test réel.
 3. Intégrer ces modèles au prompt (`prompts/heidi_consultation.txt`) et au script (nouveau raccourci si besoin).
 4. Voir `docs/points_a_verifier.md`.
