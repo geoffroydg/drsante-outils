@@ -467,7 +467,7 @@ MenuDocumentsDrSante()
     if (docs.Length = 0)
     {
         MsgBox("Aucun document trouve dans le presse-papiers"
-            . " (kine, soins infirmiers, orthophonie, certificat, imagerie).`n`n"
+            . " (kine, soins infirmiers, orthophonie, podologie, certificat, imagerie).`n`n"
             . "Rien n'a ete colle dans Dr Sante.`n`n"
             . "Verifiez que vous avez copie la synthese complete depuis Heidi,"
             . " que Heidi a bien genere ces documents, et que le prompt Heidi est a jour."
@@ -588,7 +588,7 @@ SignalerElementsManquants(texte)
 }
 
 ; Liste {libelle, texte} de tous les documents du presse-papiers, dans
-; l'ordre : kine, soins infirmiers, orthophonie, certificats, imagerie.
+; l'ordre : kine, soins infirmiers, orthophonie, podologie, certificats, imagerie.
 ListerDocuments(heidiText)
 {
     docs := []
@@ -605,6 +605,11 @@ ListerDocuments(heidiText)
 
     for b in ExtractBlocks(heidiText, "ORTHOPHONIE")
         docs.Push({libelle: "Orthophonie", texte: StrReplace(b, "**", "")})
+
+    blocs := ExtractBlocks(heidiText, "PODOLOGIE")
+    for i, b in blocs
+        docs.Push({libelle: "Podologie" (blocs.Length > 1 ? " " i "/" blocs.Length : "")
+            . " — " ResumeLigne(RegExReplace(b, "^[^\n]*\n")), texte: StrReplace(b, "**", "")})
 
     for b in ExtractBlocks(heidiText, "CERTIFICAT")
     {

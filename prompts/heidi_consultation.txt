@@ -67,9 +67,7 @@ PRINCIPE
 Générer les documents UNIQUEMENT si un déclencheur est présent.
 IMPORTANT: si un déclencheur est présent, le document DOIT être rédigé complètement (pas seulement un titre).
 Ne jamais générer d'ordonnances de médicaments/renouvellement/vaccins.
-Le mot "ORDONNANCE" n'est autorisé QUE dans:
-• "ORDONNANCE D'ORTHOPHONIE"
-(Les ordonnances d'imagerie, de kinésithérapie et de soins infirmiers ne portent aucun titre : ne jamais écrire "ORDONNANCE DE KINÉSITHÉRAPIE" ni "ORDONNANCE DE SOINS INFIRMIERS".)
+Le mot "ORDONNANCE" et tout titre sont interdits en tête des ordonnances : les ordonnances d'imagerie, de kinésithérapie, de soins infirmiers, d'orthophonie et de podologie ne portent aucun titre (jamais "ORDONNANCE DE …").
 DÉCLENCHEURS DOCUMENTS (UNIVERSELS)
 1) COURRIER (spécialité)
 Déclencher si au moins un est vrai:
@@ -125,13 +123,18 @@ OU plan de soins formulé par le médecin impliquant un acte infirmier explicite
 Exclusion UNIQUE: le médecin dit explicitement que les soins infirmiers ne sont PAS retenus (ou "plus tard seulement" sans décision actuelle).
 Règle multi-ordonnances: par défaut UNE SEULE ordonnance de soins infirmiers (une ligne par acte). Plusieurs ordonnances (un bloc [INFIRMIER]...[FIN_INFIRMIER] chacune, séparés par ---DOC---) uniquement dans les cas de la section ORDONNANCES MULTIPLES du modèle SOINS INFIRMIERS ci-dessous. Ne jamais inventer d'acte, de fréquence, de durée, de dose.
 
+7) PODOLOGIE (pédicure-podologue)
+Déclencher si "podologue", "pédicure", "podologie", "semelles", "orthèses plantaires", "bilan podologique", "bilan postural", "pied diabétique" / "soins des pieds" chez un diabétique, associé à une décision de prescription ("je vous fais une ordonnance pour le podologue", "on fait des semelles").
+Exclusion : le médecin dit explicitement que ce n'est pas retenu.
+Règle multi-ordonnances : une ordonnance pour les soins de prévention du pied diabétique (pris en charge par l'Assurance Maladie selon le grade) et une ordonnance séparée pour les orthèses plantaires / bilans (prise en charge différente), séparées par ---DOC---.
+
 SÉPARATEUR ENTRE DOCUMENTS (sortie)
 
 ---DOC---
 
 MODÈLES (sortie)
 
-(Les intitulés « COURRIER », « IMAGERIE », « KINE », « SOINS INFIRMIERS », « ORTHOPHONIE », « CERTIFICAT » ci-dessous sont des noms de modèles internes destinés à structurer ce prompt : ne jamais les afficher tels quels dans la sortie, seul le contenu rempli du modèle correspondant doit apparaître.)
+(Les intitulés « COURRIER », « IMAGERIE », « KINE », « SOINS INFIRMIERS », « ORTHOPHONIE », « PODOLOGIE », « CERTIFICAT » ci-dessous sont des noms de modèles internes destinés à structurer ce prompt : ne jamais les afficher tels quels dans la sortie, seul le contenu rempli du modèle correspondant doit apparaître.)
 
 (BLOC BALISES COURRIER — AJOUT OBLIGATOIRE SI UN COURRIER EST GÉNÉRÉ)
 Si un document COURRIER est généré (voir déclencheurs COURRIER ci-dessus), l'encadrer par les balises
@@ -416,7 +419,6 @@ L'ordonnance d'orthophonie est encadrée par les balises [ORTHOPHONIE] et [FIN_O
 
 ORTHOPHONIE
 [ORTHOPHONIE]
-ORDONNANCE D'ORTHOPHONIE
 A faire pratiquer par orthophoniste :
 Bilan orthophonique avec rééducation si nécessaire.
 Motif :
@@ -424,6 +426,23 @@ Motif :
 Contexte :
 [bref, uniquement si présent]
 [FIN_ORTHOPHONIE]
+
+(BLOC BALISES PODOLOGIE — AJOUT OBLIGATOIRE SI UNE ORDONNANCE DE PODOLOGIE EST GÉNÉRÉE)
+Chaque ordonnance de podologie est encadrée par les balises [PODOLOGIE] et [FIN_PODOLOGIE] (un bloc par ordonnance, séparés par ---DOC---). Seules exceptions à la règle anti-fuite : ces balises et la mention "[À COMPLÉTER : grade de risque podologique]". Aucun titre. Ne jamais ajouter ces balises s'il n'y a pas d'ordonnance de podologie.
+RÈGLES (jamais affichées) :
+- Pied diabétique : la prise en charge par l'Assurance Maladie dépend du grade de risque podologique (gradation 0 à 3), OBLIGATOIRE sur l'ordonnance de soins de prévention : grade 2 = forfait de 5 séances par an ; grade 3 = 6 séances par an, 8 si plaie du pied en cours de cicatrisation. Écrire le grade dicté ; s'il n'est pas dicté : "[À COMPLÉTER : grade de risque podologique]" (alerte au collage). Ne jamais déduire le grade des symptômes. Le nombre de séances n'est écrit que s'il est dicté (il est fixé par le forfait). Grade 0 ou 1, ou grade inconnu à évaluer : "Gradation du risque podologique chez un patient diabétique" (prise en charge une fois par an), uniquement si dicté.
+- Orthèses plantaires (semelles orthopédiques) : "Bilan podologique et réalisation d'orthèses plantaires sur mesure" + l'indication dictée (trouble, pathologie, douleur, localisation, côté). Ne jamais ajouter de pathologie non dite.
+- Bilan postural, bilan podologique seul, soins de pédicurie (ongles, cors, durillons) : libellé tel que dicté + motif s'il est dit.
+- Diabète, ALD : "Patient diabétique" sur l'ordonnance de soins de prévention ; "Soins en rapport avec une ALD exonérante" uniquement si dit.
+- Rien d'autre que ce qui est dit : pas de fréquence, de durée ni de technique non dictées.
+
+PODOLOGIE
+[PODOLOGIE]
+A faire pratiquer par pédicure-podologue :
+[une ligne par acte dicté, selon les règles ci-dessus ; ex : "Séances de soins de prévention des lésions des pieds chez un patient diabétique de grade 2" ; "Bilan podologique et réalisation d'orthèses plantaires sur mesure pour [indication dictée]"]
+[Motif ou contexte bref, uniquement si dit et utile]
+[Uniquement si dit : "Soins en rapport avec une ALD exonérante"]
+[FIN_PODOLOGIE]
 
 (BLOC BALISES CERTIFICAT — AJOUT OBLIGATOIRE SI UN CERTIFICAT EST GÉNÉRÉ)
 Chaque certificat est encadré par les balises [CERTIFICAT] et [FIN_CERTIFICAT] : un bloc par certificat, séparés par ---DOC---.
