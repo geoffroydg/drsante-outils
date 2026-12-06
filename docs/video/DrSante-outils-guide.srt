@@ -1,219 +1,219 @@
 1
-00:00:00,800 --> 00:00:03,800
+00:00:00,800 --> 00:00:05,720
 Dr Santé outils : de la dictée Heidi au dossier Dr Santé.
 
 2
-00:00:03,800 --> 00:00:07,200
+00:00:05,720 --> 00:00:10,619
 Un guide du Dr Geoffroy Dagher, pour l'installer et l'utiliser.
 
 3
-00:00:07,500 --> 00:00:13,100
+00:00:10,919 --> 00:00:16,519
 Pendant la consultation, Heidi écoute et transcrit.
 
 4
-00:00:13,100 --> 00:00:16,700
+00:00:16,519 --> 00:00:21,279
 Elle rédige une synthèse structurée, avec notre prompt commun.
 
 5
-00:00:16,700 --> 00:00:21,100
+00:00:21,279 --> 00:00:26,040
 Un raccourci souris la colle au bon endroit dans Dr Santé.
 
 6
-00:00:21,100 --> 00:00:24,200
+00:00:26,040 --> 00:00:30,379
 Règle d'or : rien n'est inventé. Seul ce qui a été dit est repris.
 
 7
-00:00:24,500 --> 00:00:27,700
+00:00:30,679 --> 00:00:35,480
 Il vous faut un PC Windows avec Dr Santé, et un compte Heidi.
 
 8
-00:00:27,700 --> 00:00:29,500
+00:00:35,480 --> 00:00:38,839
 Et une souris avec une molette cliquable.
 
 9
-00:00:29,500 --> 00:00:33,700
+00:00:38,839 --> 00:00:43,940
 En option : une imprimante Brother, pour les étiquettes du carnet de santé.
 
 10
-00:00:34,000 --> 00:00:37,000
+00:00:44,239 --> 00:00:50,239
 Étape 1 : téléchargez le programme d'installation (lien envoyé avec cette vidéo).
 
 11
-00:00:37,000 --> 00:00:39,800
+00:00:50,239 --> 00:00:53,489
 Puis double-cliquez sur le fichier téléchargé.
 
 12
-00:00:39,800 --> 00:00:42,400
+00:00:53,489 --> 00:00:59,019
 Windows peut afficher cet avertissement : le fichier n'est simplement pas signé.
 
 13
-00:00:42,400 --> 00:00:46,300
+00:00:59,019 --> 00:01:03,919
 Cliquez sur « Informations complémentaires », puis « Exécuter quand même ».
 
 14
-00:00:46,300 --> 00:00:49,700
+00:01:03,919 --> 00:01:07,320
 L'installation démarre.
 
 15
-00:00:50,000 --> 00:00:52,400
+00:01:07,619 --> 00:01:13,539
 Étape 2 : la fenêtre d'installation s'ouvre. Les réglages proposés conviennent.
 
 16
-00:00:52,400 --> 00:00:55,600
+00:01:13,539 --> 00:01:18,179
 Le dossier patient : un dossier nouveau ou vide, hors OneDrive.
 
 17
-00:00:55,600 --> 00:00:59,000
+00:01:18,179 --> 00:01:24,179
 Attention : il est vidé automatiquement chaque soir. Jamais « Documents » ni le Bureau.
 
 18
-00:00:59,000 --> 00:01:02,400
+00:01:24,179 --> 00:01:30,380
 Gardez le lancement au démarrage, en mode administrateur, puis cliquez sur Installer.
 
 19
-00:01:02,400 --> 00:01:04,599
+00:01:30,380 --> 00:01:34,419
 Windows demande l'autorisation une seule fois : Oui.
 
 20
-00:01:04,599 --> 00:01:08,200
+00:01:34,419 --> 00:01:38,309
 Tout s'installe automatiquement, AutoHotkey compris.
 
 21
-00:01:08,500 --> 00:01:12,900
+00:01:38,609 --> 00:01:44,689
 Étape 3 : dans la fenêtre Dr Santé outils, cliquez sur « Copier le prompt Heidi ».
 
 22
-00:01:12,900 --> 00:01:14,400
-Dans Heidi, ouvrez votre modèle.
+00:01:44,689 --> 00:01:50,209
+Dans Heidi, créez un nouveau modèle et nommez-le, par exemple « Dr Santé ».
 
 23
-00:01:14,400 --> 00:01:18,900
-Ctrl + A pour tout sélectionner, puis Ctrl + V pour coller.
+00:01:50,209 --> 00:01:55,289
+Collez le prompt dans la partie « Structure » du modèle : Ctrl + V.
 
 24
-00:01:18,900 --> 00:01:21,100
-Enregistrez.
+00:01:55,289 --> 00:01:59,369
+Enregistrez. En consultation, choisissez ce modèle.
 
 25
-00:01:21,100 --> 00:01:26,700
-Pastille verte : tout est prêt. Orange : le prompt est à recopier.
+00:01:59,369 --> 00:02:05,069
+Pastille verte : tout est prêt. Orange : le prompt est à recoller.
 
 26
-00:01:27,000 --> 00:01:31,600
+00:02:05,369 --> 00:02:10,129
 En consultation, lancez Heidi avec ce modèle, comme d'habitude.
 
 27
-00:01:31,600 --> 00:01:35,200
+00:02:10,129 --> 00:02:13,729
 À la fin, copiez la note complète de Heidi.
 
 28
-00:01:35,200 --> 00:01:37,400
+00:02:13,729 --> 00:02:19,409
 Dans Dr Santé, ouvrez la consultation et cliquez dans le champ Anamnèse.
 
 29
-00:01:37,400 --> 00:01:44,000
+00:02:19,409 --> 00:02:26,010
 Ctrl + clic molette : tout se remplit. Ne touchez à rien pendant le collage.
 
 30
-00:01:44,000 --> 00:01:46,600
+00:02:26,010 --> 00:02:28,609
 Les constantes aussi.
 
 31
-00:01:46,600 --> 00:01:51,700
+00:02:28,609 --> 00:02:34,760
 Enfant : Alt + clic molette. L'étiquette du carnet s'imprime si l'imprimante est installée.
 
 32
-00:01:52,000 --> 00:01:53,300
+00:02:35,059 --> 00:02:39,419
 Courriers, ordonnances, certificats : un seul raccourci.
 
 33
-00:01:53,300 --> 00:01:54,600
+00:02:39,419 --> 00:02:44,059
 Ouvrez un document vide dans Dr Santé et cliquez dedans.
 
 34
-00:01:54,600 --> 00:01:57,600
+00:02:44,059 --> 00:02:49,979
 Maj + clic molette : un menu liste tous les documents préparés par Heidi.
 
 35
-00:01:57,600 --> 00:02:02,000
+00:02:49,979 --> 00:02:54,379
 Un clic, et le document est collé.
 
 36
-00:02:02,000 --> 00:02:04,900
+00:02:54,379 --> 00:02:58,179
 Document suivant : nouveau document, même geste.
 
 37
-00:02:04,900 --> 00:02:12,200
+00:02:58,179 --> 00:03:05,479
 Ceux déjà collés sont cochés. Un document Dr Santé par document.
 
 38
-00:02:12,500 --> 00:02:18,300
+00:03:05,779 --> 00:03:12,559
 Les documents extraits par Dr Santé sont rangés automatiquement dans le dossier patient.
 
 39
-00:02:18,300 --> 00:02:20,100
+00:03:12,559 --> 00:03:16,359
 En fin de consultation : Ctrl + Alt + V.
 
 40
-00:02:20,100 --> 00:02:23,100
+00:03:16,359 --> 00:03:21,999
 Dossier patient et presse-papiers sont vidés : rien ne passe au patient suivant.
 
 41
-00:02:23,100 --> 00:02:25,700
+00:03:21,999 --> 00:03:26,019
 Filet de sécurité : un nettoyage a aussi lieu chaque soir.
 
 42
-00:02:26,000 --> 00:02:32,600
+00:03:26,319 --> 00:03:32,919
 Récapitulatif des raccourcis, à utiliser dans Dr Santé.
 
 43
-00:02:32,600 --> 00:02:37,700
+00:03:32,919 --> 00:03:38,019
 Vous pouvez les changer dans Dr Santé outils : « Modifier les raccourcis ».
 
 44
-00:02:38,000 --> 00:02:42,200
+00:03:38,319 --> 00:03:42,949
 Les mises à jour s'installent seules, à l'ouverture de Windows.
 
 45
-00:02:42,200 --> 00:02:46,800
-Si le prompt Heidi a changé, vous êtes prévenu : recopiez-le, même geste.
+00:03:42,949 --> 00:03:49,629
+Si le prompt Heidi a changé, vous êtes prévenu : recollez-le dans la partie « Structure » de votre modèle.
 
 46
-00:02:46,800 --> 00:02:50,000
+00:03:49,629 --> 00:03:56,229
 Sécurité : collage uniquement dans Dr Santé, aucune donnée patient envoyée par l'outil.
 
 47
-00:02:50,000 --> 00:02:52,700
+00:03:56,229 --> 00:04:00,729
 Conseil : désactivez l'historique du presse-papiers de Windows.
 
 48
-00:02:53,000 --> 00:02:55,600
+00:04:01,029 --> 00:04:05,789
 Médecins remplaçants : une version clé USB, sans rien installer.
 
 49
-00:02:55,600 --> 00:02:59,600
+00:04:05,789 --> 00:04:13,390
 Décompressez DrSante-Portable.zip sur la clé, puis double-cliquez sur DrSante.exe.
 
 50
-00:02:59,600 --> 00:03:04,200
+00:04:13,390 --> 00:04:19,630
 Une icône apparaît près de l'horloge : clic droit pour copier le prompt Heidi, ou quitter.
 
 51
-00:03:04,200 --> 00:03:06,700
+00:04:19,630 --> 00:04:22,130
 Les raccourcis sont les mêmes.
 
 52
-00:03:07,000 --> 00:03:11,600
+00:04:22,429 --> 00:04:27,109
 « Synthèse Heidi non valide » : recopiez la note complète de Heidi.
 
 53
-00:03:11,600 --> 00:03:16,200
+00:04:27,109 --> 00:04:32,549
 « Collage interrompu » : revenez dans Dr Santé et relancez le raccourci.
 
 54
-00:03:16,200 --> 00:03:19,700
+00:04:32,549 --> 00:04:36,049
 Et toujours : relisez avant de valider.
 
 55
-00:03:20,600 --> 00:03:26,700
+00:04:36,950 --> 00:04:43,049
 Merci ! Une question, une suggestion : n'hésitez pas à me contacter.

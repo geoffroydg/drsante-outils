@@ -1,6 +1,6 @@
 # Guide vidéo animé
 
-Vidéo de présentation de Dr Santé outils pour les confrères (≈ 3 min 30, 1920 × 1080, sous-titrée).
+Vidéo de présentation de Dr Santé outils pour les confrères (≈ 4 min 45, 1920 × 1080, voix off, musique douce, sous-titres).
 Réalisée par le Dr Geoffroy Dagher (prononcer « Daguerre »).
 
 - `animation.html` : l'animation (ouvrir dans un navigateur = aperçu en direct, muet).
