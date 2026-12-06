@@ -68,6 +68,7 @@ global RACCOURCIS := [
     {cle: "courrier",  defaut: "+MButton",  drsante: true,  nom: "Menu des documents",             action: (*) => MenuDocumentsDrSante()},
     {cle: "vider",     defaut: "^!v",       drsante: false, nom: "Vider le dossier patient",       action: (*) => ViderDossierPatient()}
 ]
+InstallKeybdHook()   ; etat physique des touches (attente du relachement de Ctrl...)
 ActiverRaccourcis()
 PurgerEtiquettesTemporaires()
 PreparerMenuIcone()
@@ -204,6 +205,22 @@ CopierPromptHeidi()
 ;---------------------------------------------------------------
 PrepareSend()
 {
+    ; Attend que l'utilisateur relache Ctrl / Alt / Maj / Win (1,5 s maximum) :
+    ; une touche tenue fausserait les collages (des "v" au lieu de Ctrl+V).
+    debut := A_TickCount
+    while (A_TickCount - debut < 1500)
+    {
+        tenue := false
+        for k in ["LCtrl", "RCtrl", "LAlt", "RAlt", "LShift", "RShift", "LWin", "RWin"]
+            if GetKeyState(k, "P")
+            {
+                tenue := true
+                break
+            }
+        if !tenue
+            break
+        Sleep(30)
+    }
     try BlockInput(true)
     SendMode("Event")
     SetKeyDelay(30, 20)
@@ -447,14 +464,19 @@ CollerDocument(doc, i, heidiText)
     PrepareSend()
     try
     {
-        ; Courriers et certificats seulement (pas les ordonnances)
+        PasteToField(doc.texte)
+        ; Courriers et certificats seulement (pas les ordonnances) : tout
+        ; selectionner puis justifier (Ctrl+A, Ctrl+J), curseur remis en fin.
         if (JUSTIFIER_DOCS && doc.HasOwnProp("justifier"))
         {
+            Sleep(150)
             VerifierFenetreDrSante()
-            Send("^j")
+            Send("{LCtrl down}a{LCtrl up}")
+            Sleep(80)
+            Send("{LCtrl down}j{LCtrl up}")
             Sleep(60)
+            Send("{LCtrl down}{End}{LCtrl up}")
         }
-        PasteToField(doc.texte)
     }
     catch as err
     {
@@ -843,7 +865,8 @@ PasteToField(textValue)
     ; SECURITE : ne jamais coller de donnees patient ailleurs que dans Dr Sante
     ; (fenetre surgissante, messagerie, navigateur...)
     VerifierFenetreDrSante()
-    Send("^v")
+    ; Ctrl envoye explicitement : fonctionne meme si une touche est encore tenue
+    Send("{LCtrl down}v{LCtrl up}")
     Sleep(100)
 }
 
