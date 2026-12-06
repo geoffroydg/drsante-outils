@@ -38,6 +38,7 @@ Après toute modification : double-clic sur `Publier.bat` (ou demander à Claude
 
 - `prompts/heidi_consultation.txt` : prompt Heidi unique. Le bloc étiquette carnet de santé est entouré de `#@ETIQUETTE_DEBUT` / `#@ETIQUETTE_FIN` : retiré automatiquement sur les postes sans imprimante.
 - `scripts/` : AutoHotkey, rangement du dossier patient, démarrage, mise à jour.
+- `modeles/etiquette/ModeleCarnetSante.lbx` : modèle d'étiquette du carnet de santé (Brother QL-700, 29 x 90 mm), utilisé par défaut.
 - `modeles/` : certificats (dans le prompt, voir `modeles/certificats/README.md`) et prescriptions d'examens (à venir).
 - `docs/` : points à vérifier.
 

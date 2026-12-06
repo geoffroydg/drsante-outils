@@ -86,7 +86,7 @@ function Show-FenetreInstallation($c) {
 
     $co = Add-Carte $f 20 256 560 232 'Options'
     $cbEti = Add-Case $co 16 42 "Imprimante à étiquettes Brother (étiquette du carnet de santé, enfants)" $c.Etiquette
-    $lbx = Add-Champ $co 36 66 "Modèle d'étiquette (fichier .lbx)" $c.Lbx {
+    $lbx = Add-Champ $co 36 66 "Modèle d'étiquette .lbx (laisser vide : modèle fourni)" $c.Lbx {
         param($t)
         $o = New-Object System.Windows.Forms.OpenFileDialog
         $o.Title = "Choisissez le modele d'etiquette (fichier .lbx)"

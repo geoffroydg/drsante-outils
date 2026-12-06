@@ -32,6 +32,9 @@ CONFIG_FILE := PORTABLE ? APP_DIR "\reglages\config.ini" : EnvGet("APPDATA") "\D
 global DOSSIER_PATIENT  := IniRead(CONFIG_FILE, "general",  "dossier_patient", EnvGet("USERPROFILE") "\Documents\Dossier patient")
 global ETIQUETTE_ACTIVE := (IniRead(CONFIG_FILE, "general",  "etiquette", "0") = "1")
 global LBX_TEMPLATE     := IniRead(CONFIG_FILE, "etiquette", "lbx", "")
+; Par defaut (ou si le modele choisi a disparu) : modele fourni avec les outils
+if (LBX_TEMPLATE = "" || !FileExist(LBX_TEMPLATE))
+    LBX_TEMPLATE := APP_DIR "\modeles\etiquette\ModeleCarnetSante.lbx"
 global PTEDIT_EXE       := IniRead(CONFIG_FILE, "etiquette", "ptedit", "C:\Program Files (x86)\Brother\Ptedit54\ptedit54.exe")
 global LBX_TEMP_DIR     := A_Temp "\EtiquettesDrSante"
 global MARQUEUR_PATIENT := ".dossier_patient_drsante"   ; cree par l'installation
