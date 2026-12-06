@@ -601,7 +601,7 @@ ListerDocuments(heidiText)
     for b in ExtractBlocks(heidiText, "IMAGERIE")
     {
         p := BuildImagerieParts(b)
-        t := ExtraireTitre(p.corps, p.type != "" ? "Imagerie : " p.type : "Imagerie")
+        t := ExtraireTitre(p.corps, p.type != "" ? StrTitle(p.type) : "Imagerie")
         docs.Push({libelle: "Imagerie — " t.titre, texte: t.corps, titre: t.titre, sousCat: t.sousCat})
     }
     return docs
