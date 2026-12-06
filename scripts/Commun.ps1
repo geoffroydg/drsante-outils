@@ -411,6 +411,25 @@ function Restart-Outils {
     }
 }
 
+# Logo des raccourcis (menu Demarrer, bureau) ; corrige aussi les raccourcis
+# deja crees par une version precedente (appele au demarrage).
+function Update-IconesRaccourcis {
+    $ico = Join-Path $script:AppDir 'assets\DrSante.ico'
+    if (-not (Test-Path -LiteralPath $ico)) { return }
+    $liens = @(
+        (Join-Path ([Environment]::GetFolderPath('Programs')) 'Dr Sante outils\Dr Sante outils.lnk'),
+        (Join-Path ([Environment]::GetFolderPath('Desktop')) 'Dr Sante outils.lnk')
+    )
+    $sh = New-Object -ComObject WScript.Shell
+    foreach ($l in $liens) {
+        if (-not (Test-Path -LiteralPath $l)) { continue }
+        try {
+            $r = $sh.CreateShortcut($l)
+            if ($r.IconLocation -ne "$ico,0") { $r.IconLocation = "$ico,0"; $r.Save() }
+        } catch { }
+    }
+}
+
 # Ouvre la fenetre "Dr Sante outils"
 function Open-Outil {
     $vbs = Join-Path $script:AppDir 'scripts\Lancer_silencieux.vbs'

@@ -48,6 +48,13 @@ $script:PolicePetite = New-Object System.Drawing.Font('Segoe UI', 8.75)
 # --- Icone (carre bleu arrondi, croix blanche) -------------------------------
 function Get-IconeDrSante {
     if ($script:IconeDrSante) { return $script:IconeDrSante }
+    # Logo officiel (assets\DrSante.ico) ; sinon dessin simplifie ci-dessous
+    if ($script:AppDir) {
+        $ico = Join-Path $script:AppDir 'assets\DrSante.ico'
+        if (Test-Path -LiteralPath $ico) {
+            try { $script:IconeDrSante = New-Object System.Drawing.Icon($ico, 32, 32); return $script:IconeDrSante } catch { }
+        }
+    }
     $bmp = New-Object System.Drawing.Bitmap 64, 64
     $g = [System.Drawing.Graphics]::FromImage($bmp)
     $g.SmoothingMode = 'AntiAlias'
@@ -101,9 +108,20 @@ function Add-Entete($Form, [string]$Titre, [string]$SousTitre) {
     $p = Add-Ctrl 'Panel' $Form 0 0 $Form.ClientSize.Width 72 ''
     $p.BackColor = $script:Theme.Primaire
     $p.Anchor = 'Top, Left, Right'
-    $t = Add-Ctrl 'Label' $p 22 10 520 32 $Titre
+    # Logo a gauche du titre (si present)
+    $x0 = 22
+    $png = if ($script:AppDir) { Join-Path $script:AppDir 'assets\logo.png' } else { '' }
+    if ($png -and (Test-Path -LiteralPath $png)) {
+        try {
+            $img = Add-Ctrl 'PictureBox' $p 18 12 48 48 ''
+            $img.SizeMode = 'Zoom'; $img.BackColor = $script:Theme.Primaire
+            $img.Image = [System.Drawing.Image]::FromFile($png)
+            $x0 = 78
+        } catch { }
+    }
+    $t = Add-Ctrl 'Label' $p $x0 10 460 32 $Titre
     $t.Font = $script:PoliceTitre; $t.ForeColor = [System.Drawing.Color]::White
-    $s = Add-Ctrl 'Label' $p 24 43 ([Math]::Min(520, $Form.ClientSize.Width - 44)) 20 $SousTitre
+    $s = Add-Ctrl 'Label' $p ($x0 + 2) 43 ([Math]::Min(480, $Form.ClientSize.Width - $x0 - 22)) 20 $SousTitre
     $s.Font = $script:Police; $s.ForeColor = New-Couleur '#D6E6F2'
     return $p
 }

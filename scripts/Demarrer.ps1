@@ -26,6 +26,7 @@ if ($info -and $info.Disponible) {
 
 # --- 2) (Re)lancement des outils -------------------------------------------
 try { Repair-DossierPatient } catch { }   # postes installes avant le marqueur
+try { Update-IconesRaccourcis } catch { }  # logo sur les raccourcis existants
 Restart-Outils
 
 # --- 3) Prompt Heidi a mettre a jour dans Heidi ----------------------------

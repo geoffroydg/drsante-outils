@@ -175,6 +175,8 @@ function New-Raccourci([string]$Chemin, [string]$Vbs, [string]$Script, [string]$
     $l.TargetPath = 'wscript.exe'
     $l.Arguments = ('"{0}" "{1}" {2}' -f $Vbs, $Script, $Extra).Trim()
     $l.WorkingDirectory = Split-Path -Parent $Vbs
+    $ico = Join-Path (Split-Path -Parent (Split-Path -Parent $Vbs)) 'assets\DrSante.ico'
+    if (Test-Path -LiteralPath $ico) { $l.IconLocation = "$ico,0" }
     $l.Save()
 }
 

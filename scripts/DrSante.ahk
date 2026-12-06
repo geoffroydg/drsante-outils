@@ -127,6 +127,9 @@ DefinirRaccourci(touche, r)
 PreparerMenuIcone()
 {
     A_IconTip := PORTABLE ? "Dr Santé outils (version portable)" : "Dr Santé outils"
+    try
+        if FileExist(APP_DIR "\assets\DrSante.ico")
+            TraySetIcon(APP_DIR "\assets\DrSante.ico")
     m := A_TrayMenu
     m.Delete()
     m.Add("Copier le prompt Heidi", (*) => CopierPromptHeidi())
