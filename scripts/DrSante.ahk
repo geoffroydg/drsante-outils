@@ -31,7 +31,7 @@ CONFIG_FILE := PORTABLE ? APP_DIR "\reglages\config.ini" : EnvGet("APPDATA") "\D
 
 global DOSSIER_PATIENT  := IniRead(CONFIG_FILE, "general",  "dossier_patient", EnvGet("USERPROFILE") "\Documents\Dossier patient")
 global ETIQUETTE_ACTIVE := (IniRead(CONFIG_FILE, "general",  "etiquette", "0") = "1")
-; Documents colles en texte justifie (Ctrl+J juste avant le collage) ;
+; Courriers et certificats colles en texte justifie (Ctrl+J juste avant) ;
 ; desactivable dans config.ini : [general] justifier=0
 global JUSTIFIER_DOCS   := (IniRead(CONFIG_FILE, "general",  "justifier", "1") != "0")
 global LBX_TEMPLATE     := IniRead(CONFIG_FILE, "etiquette", "lbx", "")
@@ -447,7 +447,8 @@ CollerDocument(doc, i, heidiText)
     PrepareSend()
     try
     {
-        if JUSTIFIER_DOCS
+        ; Courriers et certificats seulement (pas les ordonnances)
+        if (JUSTIFIER_DOCS && doc.HasOwnProp("justifier"))
         {
             VerifierFenetreDrSante()
             Send("^j")
@@ -532,7 +533,7 @@ ListerDocuments(heidiText)
     {
         p := BuildCourrierParts(b)
         docs.Push({libelle: "Courrier" (blocs.Length > 1 ? " " i "/" blocs.Length : "")
-            . (p.specialite != "" ? " — " p.specialite : ""), texte: p.corps})
+            . (p.specialite != "" ? " — " p.specialite : ""), texte: p.corps, justifier: true})
     }
 
     blocs := ExtractBlocks(heidiText, "KINE")
@@ -565,12 +566,12 @@ ListerDocuments(heidiText)
         docs.Push({libelle: "Activité physique adaptée", texte: StrReplace(b, "**", "")})
 
     for b in ExtractBlocks(heidiText, "PSY")
-        docs.Push({libelle: "Psychologue (Mon soutien psy)", texte: StrReplace(b, "**", "")})
+        docs.Push({libelle: "Psychologue (Mon soutien psy)", texte: StrReplace(b, "**", ""), justifier: true})
 
     for b in ExtractBlocks(heidiText, "CERTIFICAT")
     {
         p := BuildCertificatParts(b)
-        docs.Push({libelle: "Certificat — " (p.type != "" ? p.type : "certificat"), texte: p.corps})
+        docs.Push({libelle: "Certificat — " (p.type != "" ? p.type : "certificat"), texte: p.corps, justifier: true})
     }
 
     for b in ExtractBlocks(heidiText, "IMAGERIE")
