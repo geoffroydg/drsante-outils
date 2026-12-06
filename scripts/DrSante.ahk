@@ -464,6 +464,21 @@ CollerDocument(doc, i, heidiText)
     PrepareSend()
     try
     {
+        ; Ordonnance : curseur dans "Sous-categorie" -> titre, Tab, titre,
+        ; 5 x Tab jusqu'au bloc d'ecriture, puis texte de l'ordonnance.
+        if doc.HasOwnProp("titre")
+        {
+            PasteToField(doc.titre)
+            Send("{Tab}")
+            Sleep(120)
+            PasteToField(doc.titre)
+            Loop 5
+            {
+                Send("{Tab}")
+                Sleep(60)
+            }
+            Sleep(150)
+        }
         PasteToField(doc.texte)
         ; Courriers et certificats seulement (pas les ordonnances) : tout
         ; selectionner puis justifier (Ctrl+A, Ctrl+J), curseur remis en fin.
@@ -558,34 +573,21 @@ ListerDocuments(heidiText)
             . (p.specialite != "" ? " — " p.specialite : ""), texte: p.corps, justifier: true})
     }
 
-    blocs := ExtractBlocks(heidiText, "KINE")
-    for i, b in blocs
-        docs.Push({libelle: "Kiné" (blocs.Length > 1 ? " " i "/" blocs.Length : "")
-            . " — " ResumeLigne(b), texte: StrReplace(b, "**", "")})
-
-    blocs := ExtractBlocks(heidiText, "INFIRMIER")
-    for i, b in blocs
-        docs.Push({libelle: "Soins infirmiers" (blocs.Length > 1 ? " " i "/" blocs.Length : "")
-            . " — " ResumeLigne(b), texte: StrReplace(b, "**", "")})
-
-    for b in ExtractBlocks(heidiText, "ORTHOPHONIE")
-        docs.Push({libelle: "Orthophonie", texte: StrReplace(b, "**", "")})
-
-    blocs := ExtractBlocks(heidiText, "PODOLOGIE")
-    for i, b in blocs
-        docs.Push({libelle: "Podologie" (blocs.Length > 1 ? " " i "/" blocs.Length : "")
-            . " — " ResumeLigne(RegExReplace(b, "^[^\n]*\n")), texte: StrReplace(b, "**", "")})
-
-    for b in ExtractBlocks(heidiText, "ORTHOPTIE")
-        docs.Push({libelle: "Orthoptie", texte: StrReplace(b, "**", "")})
-
-    blocs := ExtractBlocks(heidiText, "MATERIEL")
-    for i, b in blocs
-        docs.Push({libelle: "Matériel médical" (blocs.Length > 1 ? " " i "/" blocs.Length : "")
-            . " — " ResumeLigne(RegExReplace(b, "i)^\s*Renouvellement\s*\r?\n")), texte: StrReplace(b, "**", "")})
-
-    for b in ExtractBlocks(heidiText, "APA")
-        docs.Push({libelle: "Activité physique adaptée", texte: StrReplace(b, "**", "")})
+    ; Ordonnances : titre (ligne TITRE) pour les champs Sous-categorie et Titre
+    ; du formulaire Dr Sante, texte de l'ordonnance pour le bloc d'ecriture.
+    for o in [["KINE", "Kiné", "Kinésithérapie"], ["INFIRMIER", "Soins infirmiers", "Soins infirmiers"],
+              ["ORTHOPHONIE", "Orthophonie", "Orthophonie"], ["PODOLOGIE", "Podologie", "Podologie"],
+              ["ORTHOPTIE", "Orthoptie", "Orthoptie"], ["MATERIEL", "Matériel médical", "Matériel médical"],
+              ["APA", "Activité physique adaptée", "Activité physique adaptée"]]
+    {
+        blocs := ExtractBlocks(heidiText, o[1])
+        for i, b in blocs
+        {
+            p := ExtraireTitre(StrReplace(b, "**", ""), o[3])
+            docs.Push({libelle: o[2] (blocs.Length > 1 ? " " i "/" blocs.Length : "") " — " p.titre,
+                texte: p.corps, titre: p.titre})
+        }
+    }
 
     for b in ExtractBlocks(heidiText, "PSY")
         docs.Push({libelle: "Psychologue (Mon soutien psy)", texte: StrReplace(b, "**", ""), justifier: true})
@@ -599,7 +601,8 @@ ListerDocuments(heidiText)
     for b in ExtractBlocks(heidiText, "IMAGERIE")
     {
         p := BuildImagerieParts(b)
-        docs.Push({libelle: "Imagerie — " (p.type != "" ? p.type : ResumeLigne(p.corps)), texte: p.corps})
+        t := ExtraireTitre(p.corps, p.type != "" ? "Imagerie : " p.type : "Imagerie")
+        docs.Push({libelle: "Imagerie — " t.titre, texte: t.corps, titre: t.titre})
     }
     return docs
 }
@@ -624,6 +627,23 @@ BuildImagerieParts(brut)
     Loop lignes.Length - debut + 1
         corps .= (A_Index = 1 ? "" : "`r`n") . lignes[debut + A_Index - 1]
     return {type: typeImg, corps: Trim(corps, " `t`r`n")}
+}
+
+; Retire la ligne "TITRE : ..." (si presente) ; titre par defaut sinon
+ExtraireTitre(texte, defaut)
+{
+    titre := ""
+    corps := ""
+    for l in StrSplit(texte, "`n", "`r")
+    {
+        if (titre = "" && RegExMatch(l, "i)^\s*TITRE\s*:\s*(.+?)\s*$", &m))
+        {
+            titre := m[1]
+            continue
+        }
+        corps .= (corps = "" ? "" : "`r`n") . l
+    }
+    return {titre: (titre != "" ? titre : defaut), corps: Trim(corps, " `t`r`n")}
 }
 
 ; Premiere ligne non vide d'un bloc, raccourcie (sert de repere dans le menu)
