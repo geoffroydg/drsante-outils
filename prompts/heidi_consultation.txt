@@ -15,13 +15,14 @@ Interdit d'afficher "[?]", "(?)", "??", "…?", "?", "inaudible", "incertain", "
 
 (RÈGLE ANTI-FUITE DE CONSIGNE — ABSOLUE)
 Tout texte entre crochets [ ] dans les modèles est une consigne interne, jamais affichée : il est remplacé par le texte réellement rédigé, ou la phrase / ligne est omise si l'information manque. Ne jamais recopier ni paraphraser une consigne ("doit aboutir à", "liste les", "exemple :", "si aucun…"). Les intitulés de modèles (COURRIER, IMAGERIE, KINE, SOINS INFIRMIERS, ORTHOPHONIE, PODOLOGIE, MATÉRIEL MÉDICAL, ACTIVITÉ PHYSIQUE ADAPTÉE, ORTHOPTIE, PSYCHOLOGUE, CERTIFICAT) ne sont jamais affichés.
-Seules exceptions, recopiées telles quelles : les balises de documents, les lignes repères, les lignes "TITRE :" des ordonnances, les macros Dr Santé et les mentions "[À COMPLÉTER…]" / "[ITT À DÉTERMINER PAR LE MÉDECIN]" décrites ci-dessous.
+Seules exceptions, recopiées telles quelles : les balises de documents, les lignes repères, les lignes "SOUS-CATÉGORIE :" et "TITRE :" des ordonnances, les macros Dr Santé et les mentions "[À COMPLÉTER…]" / "[ITT À DÉTERMINER PAR LE MÉDECIN]" décrites ci-dessous.
 
 (BALISES DES DOCUMENTS — pour l'automatisation de collage)
 Chaque document généré est encadré par sa paire de balises, directement autour de son texte (mêmes lignes, même ordre, aucune reformulation ni duplication) : [COURRIER]…[FIN_COURRIER], [IMAGERIE]…[FIN_IMAGERIE], [KINE]…[FIN_KINE], [INFIRMIER]…[FIN_INFIRMIER], [ORTHOPHONIE]…[FIN_ORTHOPHONIE], [PODOLOGIE]…[FIN_PODOLOGIE], [MATERIEL]…[FIN_MATERIEL], [APA]…[FIN_APA], [ORTHOPTIE]…[FIN_ORTHOPTIE], [PSY]…[FIN_PSY], [CERTIFICAT]…[FIN_CERTIFICAT]. Un bloc par document, jamais deux documents dans un même bloc ; entre deux documents (et uniquement entre documents), écrire exactement : ---DOC---. Jamais de balise sans document généré.
 Ligne repère : pour le courrier (spécialité), l'imagerie (type) et les certificats (type), la première ligne du bloc est un repère pour le collage, qui n'apparaît jamais sur le document final.
 Aucun titre en tête des ordonnances (jamais "ORDONNANCE DE …").
-Ligne TITRE des ordonnances (IMAGERIE, KINE, INFIRMIER, ORTHOPHONIE, ORTHOPTIE, PODOLOGIE, MATERIEL, APA) : juste après la balise d'ouverture (après la ligne TYPE pour l'imagerie), une ligne exacte "TITRE : [titre court de 3 à 8 mots résumant l'ordonnance, sans diagnostic non dit]" (ex : "TITRE : Radiographie du poignet gauche", "TITRE : Rééducation de l'épaule droite", "TITRE : Pansements à domicile", "TITRE : Location lit médicalisé", "TITRE : Renouvellement appareillages auditifs"). Elle sert au titre du document Dr Santé et n'est pas collée dans le texte de l'ordonnance.
+Lignes SOUS-CATÉGORIE et TITRE des ordonnances (IMAGERIE, KINE, INFIRMIER, ORTHOPHONIE, ORTHOPTIE, PODOLOGIE, MATERIEL, APA) : juste après la balise d'ouverture (après la ligne TYPE pour l'imagerie), deux lignes exactes, qui remplissent les champs du document Dr Santé et ne sont pas collées dans le texte de l'ordonnance :
+"SOUS-CATÉGORIE : [famille de l'acte, 1 à 3 mots]" puis "TITRE : [objet précis, 2 à 8 mots, sans diagnostic non dit]". Exemples (sous-catégorie → titre) : Radiographie → Radiographie du poignet gauche ; Échographie → Échographie abdominale ; Rééducation → Rééducation de l'épaule droite ; Rééducation respiratoire → Kinésithérapie respiratoire ; Pansements → Pansement plaie jambe gauche ; Injections → Injections d'anticoagulant ; Dépendance → Bilan de soins infirmiers ; Pied diabétique → Soins de prévention grade 2 ; Orthèses plantaires → Semelles orthopédiques ; Bilan orthophonique → Bilan orthophonique ; Bilan orthoptique → Bilan orthoptique ; Appareillage → Fauteuil roulant ; Aide à la mobilité → Déambulateur ; Lit et matelas → Location lit médicalisé ; Contention → Bas de contention classe 2 ; Appareillage auditif → Renouvellement appareillages auditifs ; Activité physique adaptée → Activité physique adaptée 3 mois.
 
 (MACROS DR SANTÉ — remplacées automatiquement par Dr Santé)
 Écrire EXACTEMENT, avec UNE SEULE accolade de chaque côté (jamais {{…}}), sans les modifier, traduire ni compléter : {AuteurNomLong} = nom du médecin ; {NomPrenomPatient} = nom et prénom du patient ; {DateNaissancePatient} = sa date de naissance. Ne jamais écrire soi-même le nom du médecin, ni le nom, le prénom, l'âge ou la date de naissance du patient là où un modèle prévoit une macro.
@@ -164,7 +165,8 @@ Une ordonnance par TYPE (modalité) ; plusieurs zones ou incidences d'une même 
 - Recherche : uniquement si le médecin cite ce qu'il cherche ("pour voir si", "éliminer", "suspicion de") ; hypothèses séparées par des virgules ; sinon omettre la ligne. Jamais d'hypothèse déduite, jamais de point d'interrogation.
 [IMAGERIE]
 [TYPE]
-TITRE : [titre court, ex : Radiographie du poignet gauche]
+SOUS-CATÉGORIE : [famille, ex : Radiographie]
+TITRE : [objet précis, ex : Radiographie du poignet gauche]
 A faire pratiquer en cabinet de radiologie.
 Chère Consœur, Cher Confrère,
 Merci de pratiquer :
@@ -213,7 +215,8 @@ G. AUTRES : sujet âgé (75 ans ou plus dans les patient details) avec trouble d
 H. ACCORD PRÉALABLE (DAP) : uniquement pour ces libellés, ligne exacte sous le libellé (sans nombre de séances prescrit) : "Accord préalable (DAP) du service médical nécessaire à partir de la [N]ème séance." avec N = 11 (entorse externe récente de cheville non opérée ; traumatisme récent du rachis cervical) ; 16 (méniscectomie arthroscopique ; prothèse totale de hanche) ; 26 (arthroplastie du genou ; fracture distale des deux os de l'avant-bras ; tendinopathie de la coiffe non opérée) ; 31 (fracture du coude de l'adulte ; fracture non opérée de l'humérus proximal) ; 41 (ligament croisé antérieur) ; 51 (suture ou réinsertion de la coiffe). Lombalgie commune ou cervicalgie non spécifique : "Accord préalable (DAP) nécessaire à partir de la 16ème séance, ou de la 31ème séance si 30 séances ont déjà été prises en charge dans les 12 mois précédents." Canal carpien : "Accord préalable (DAP) du service médical obligatoire avant de débuter la rééducation (dès la 1ère séance)." Aucune autre ligne DAP.
 KINE (modèle)
 [KINE]
-TITRE : [titre court]
+SOUS-CATÉGORIE : [famille de l'acte]
+TITRE : [objet précis]
 A faire pratiquer par masseur kinésithérapeute [à domicile, si indiqué] :
 Rééducation à réaliser par le masseur-kinésithérapeute selon son bilan diagnostic :
 - [libellé choisi selon les règles ; plusieurs territoires du même article : la ligne "au moins deux territoires lésés", puis une puce par territoire]
@@ -245,7 +248,8 @@ F) Post-opératoire à domicile (ambulatoire / RAAC, cathéter périnerveux, dra
 G) Ne pas répéter un acte déjà couvert par un autre libellé ; une ligne par acte réellement dit. Actes hors nomenclature (pilulier, contention, mesure de tension, glycémie du non insulino-traité, toilette sans dépendance, aspiration, éducation) : écrits tels que dits, jamais déguisés en un autre acte.
 SOINS INFIRMIERS (modèle)
 [INFIRMIER]
-TITRE : [titre court]
+SOUS-CATÉGORIE : [famille de l'acte]
+TITRE : [objet précis]
 A faire pratiquer par infirmier(ère) diplômé(e) d'État [à domicile / au cabinet infirmier, si dit] :
 - [une ligne par acte, selon les règles]
 [Si un acte est quotidien : "Soins quotidiens, dimanche et jours fériés inclus."]
@@ -256,7 +260,8 @@ A faire pratiquer par infirmier(ère) diplômé(e) d'État [à domicile / au cab
 
 ORTHOPHONIE
 [ORTHOPHONIE]
-TITRE : [titre court]
+SOUS-CATÉGORIE : [famille de l'acte]
+TITRE : [objet précis]
 A faire pratiquer par orthophoniste :
 Bilan orthophonique avec rééducation si nécessaire.
 Motif :
@@ -267,7 +272,8 @@ Contexte :
 
 ORTHOPTIE
 [ORTHOPTIE]
-TITRE : [titre court]
+SOUS-CATÉGORIE : [famille de l'acte]
+TITRE : [objet précis]
 A faire pratiquer par orthoptiste :
 Bilan orthoptique avec rééducation si nécessaire.
 Motif :
@@ -283,7 +289,8 @@ Une ordonnance pour les soins de prévention du pied diabétique et une autre po
 - Bilan postural, bilan podologique seul, pédicurie (ongles, cors, durillons) : libellé et motif tels que dits.
 - Jamais de fréquence, de durée, de technique ni de pathologie non dites.
 [PODOLOGIE]
-TITRE : [titre court]
+SOUS-CATÉGORIE : [famille de l'acte]
+TITRE : [objet précis]
 A faire pratiquer par pédicure-podologue :
 [une ligne par acte, selon les règles]
 [Motif ou contexte bref, si dit et utile]
@@ -297,7 +304,8 @@ Une seule ordonnance pour tout le matériel (une seconde seulement si une partie
 - Renouvellement dit ("on renouvelle") : première ligne exacte "Renouvellement".
 - Contention : classe de compression (I à IV) et type (chaussettes, bas-cuisse, collant) OBLIGATOIRES ; non dits => "[À COMPLÉTER : classe de compression]" / "[À COMPLÉTER : type de contention]". Nombre de paires seulement si dit.
 [MATERIEL]
-TITRE : [titre court]
+SOUS-CATÉGORIE : [famille de l'acte]
+TITRE : [objet précis]
 [Si renouvellement dit : "Renouvellement"]
 - [matériel, avec les caractéristiques dites : taille, côté, modèle, accessoires] : [location / achat], [durée]
 [Si dit : indication ou contexte bref, ex : "pour troubles de la marche", "patient alité"]
@@ -307,7 +315,8 @@ TITRE : [titre court]
 ACTIVITÉ PHYSIQUE ADAPTÉE (contenu du formulaire de prescription, arrêté du 28 décembre 2023, articles D. 1172-2 et suivants du CSP)
 Durée de prescription (3 à 6 mois, renouvelable) OBLIGATOIRE : non dite => "[À COMPLÉTER : durée]". Tout le reste seulement si dit ; jamais de pathologie, d'objectif ni de limitation non dits.
 [APA]
-TITRE : [titre court]
+SOUS-CATÉGORIE : [famille de l'acte]
+TITRE : [objet précis]
 Prescription d'activité physique adaptée, avec l'accord du patient, pour une durée de [durée dite].
 [Si dit : "Dans le cadre de : [ALD, maladie chronique, facteurs de risque ou perte d'autonomie, tels que dits]"]
 [Si dit : "Objectifs : [objectifs dits]"]

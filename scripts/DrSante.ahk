@@ -464,11 +464,11 @@ CollerDocument(doc, i, heidiText)
     PrepareSend()
     try
     {
-        ; Ordonnance : curseur dans "Sous-categorie" -> titre, Tab, titre,
-        ; 5 x Tab jusqu'au bloc d'ecriture, puis texte de l'ordonnance.
+        ; Ordonnance : curseur dans "Sous-categorie" -> sous-categorie, Tab,
+        ; titre, 5 x Tab jusqu'au bloc d'ecriture, puis texte de l'ordonnance.
         if doc.HasOwnProp("titre")
         {
-            PasteToField(doc.titre)
+            PasteToField(doc.sousCat)
             Send("{Tab}")
             Sleep(120)
             PasteToField(doc.titre)
@@ -585,7 +585,7 @@ ListerDocuments(heidiText)
         {
             p := ExtraireTitre(StrReplace(b, "**", ""), o[3])
             docs.Push({libelle: o[2] (blocs.Length > 1 ? " " i "/" blocs.Length : "") " — " p.titre,
-                texte: p.corps, titre: p.titre})
+                texte: p.corps, titre: p.titre, sousCat: p.sousCat})
         }
     }
 
@@ -602,7 +602,7 @@ ListerDocuments(heidiText)
     {
         p := BuildImagerieParts(b)
         t := ExtraireTitre(p.corps, p.type != "" ? "Imagerie : " p.type : "Imagerie")
-        docs.Push({libelle: "Imagerie — " t.titre, texte: t.corps, titre: t.titre})
+        docs.Push({libelle: "Imagerie — " t.titre, texte: t.corps, titre: t.titre, sousCat: t.sousCat})
     }
     return docs
 }
@@ -629,11 +629,11 @@ BuildImagerieParts(brut)
     return {type: typeImg, corps: Trim(corps, " `t`r`n")}
 }
 
-; Retire la ligne "TITRE : ..." (si presente) ; titre par defaut sinon
+; Retire les lignes "SOUS-CATÉGORIE : ..." et "TITRE : ..." (valeurs par
+; defaut si absentes : ancien prompt)
 ExtraireTitre(texte, defaut)
 {
-    titre := ""
-    corps := ""
+    titre := "", sousCat := "", corps := ""
     for l in StrSplit(texte, "`n", "`r")
     {
         if (titre = "" && RegExMatch(l, "i)^\s*TITRE\s*:\s*(.+?)\s*$", &m))
@@ -641,9 +641,18 @@ ExtraireTitre(texte, defaut)
             titre := m[1]
             continue
         }
+        if (sousCat = "" && RegExMatch(l, "i)^\s*SOUS[- ]CAT[ÉE]GORIE\s*:\s*(.+?)\s*$", &m))
+        {
+            sousCat := m[1]
+            continue
+        }
         corps .= (corps = "" ? "" : "`r`n") . l
     }
-    return {titre: (titre != "" ? titre : defaut), corps: Trim(corps, " `t`r`n")}
+    if (titre = "")
+        titre := defaut
+    if (sousCat = "")
+        sousCat := defaut
+    return {titre: titre, sousCat: sousCat, corps: Trim(corps, " `t`r`n")}
 }
 
 ; Premiere ligne non vide d'un bloc, raccourcie (sert de repere dans le menu)
