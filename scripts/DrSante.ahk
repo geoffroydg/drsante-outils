@@ -243,7 +243,7 @@ ImportDrSante(mode)
     try
     {
 
-        if !InStr(heidiText,"[ANAMNESE]") or !InStr(heidiText,"[FIN_DRSANTE]")
+        if !InStr(heidiText,"[ANAMNESE]") or !InStr(heidiText,"[PERIMETRE_CRANIEN]")
         {
             try BlockInput(false) ; indispensable avant une MsgBox
             MsgBox("Le presse-papiers ne contient pas une synthese Heidi valide"
@@ -267,7 +267,7 @@ ImportDrSante(mode)
         RegExMatch(heidiText,"is)\[PAD\]\s*\r?\n(.*?)(?=\s*\[FC\])",&padMatch)
         RegExMatch(heidiText,"is)\[FC\]\s*\r?\n(.*?)(?=\s*\[TEMPERATURE\])",&fcMatch)
         RegExMatch(heidiText,"is)\[TEMPERATURE\]\s*\r?\n(.*?)(?=\s*\[PERIMETRE_CRANIEN\])",&temperatureMatch)
-        RegExMatch(heidiText,"is)\[PERIMETRE_CRANIEN\]\s*\r?\n(.*?)(?=\s*\[FIN_DRSANTE\])",&pcMatch)
+        RegExMatch(heidiText,"is)\[PERIMETRE_CRANIEN\]\s*\r?\n(.*?)(?=\s*(?:\[FIN_DRSANTE\]|---DOC---|\z))",&pcMatch)
 
         anamnese := anamneseMatch ? Trim(anamneseMatch[1]," `t`r`n") : ""
         examen := examenMatch ? Trim(examenMatch[1]," `t`r`n") : ""
@@ -706,7 +706,10 @@ ExtractBlocks(heidiText, tag)
 {
     blocs := []
     pos := 1
-    motif := "is)\[" tag "\]\s*\r?\n(.*?)(?=\r?\n\s*\[FIN_" tag "\])"
+    ; Fin du bloc : [FIN_TAG], ou (si Heidi l'oublie) ---DOC---, la balise
+    ; d'un autre document, ou la fin du texte.
+    static autres := "COURRIER|IMAGERIE|KINE|INFIRMIER|ORTHOPHONIE|PODOLOGIE|MATERIEL|APA|ORTHOPTIE|PSY|CERTIFICAT|DRSANTE"
+    motif := "is)\[" tag "\][ \t]*\r?\n(.*?)(?=\r?\n[ \t]*(?:\[FIN_" tag "\]|---DOC---|\[(?:" autres ")\])|\s*\z)"
 
     while (foundPos := RegExMatch(heidiText, motif, &m, pos))
     {
