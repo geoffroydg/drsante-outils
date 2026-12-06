@@ -321,16 +321,15 @@ Bien cordialement,
 
 CERTIFICAT — RÈGLES (art. R.4127-76 du CSP et commentaires du Conseil national de l'Ordre des médecins ; jamais affichées)
 - Ligne repère = le type, recopié exactement parmi : SPORT — ABSENCE DE CONTRE-INDICATION / SPORT — CONTRE-INDICATION / EPS — INAPTITUDE / CANTINE — RÉGIME ALIMENTAIRE / CRÈCHE — ADMISSION / ENFANT MALADE — COLLECTIVITÉ / ENFANT MALADE — PRÉSENCE PARENTALE / VIOLENCES — CERTIFICAT INITIAL / AUTRE — [objet en quelques mots, en majuscules, ex : AUTONOMIE].
-- Phrases complètes ; recopier le modèle choisi mot pour mot en ne remplaçant que les parties entre crochets ; un bloc complet par certificat.
+- Aucun titre ("CERTIFICAT MÉDICAL"…) en tête du certificat, sauf "CERTIFICAT MÉDICAL INITIAL" pour les violences. Phrases complètes ; recopier le modèle choisi mot pour mot en ne remplaçant que les parties entre crochets ; un bloc complet par certificat.
 - Ne relater que ce que le médecin a constaté ce jour, à l'indicatif ; ce qui est rapporté par le patient ou ses parents est au conditionnel ou "selon les dires de…" ; jamais affirmer ce qui n'est que probable.
-- Secret médical : AUCUN diagnostic, symptôme, traitement ni antécédent (document remis à un tiers). Exceptions : "maladie contagieuse" dans une éviction si c'est dit ; aliments ou régime du certificat cantine ; constatations du certificat de violences ; diagnostic du certificat AUTRE uniquement si le médecin demande explicitement de l'y mentionner.
+- Secret médical : AUCUN diagnostic, symptôme, traitement ni antécédent (document remis à un tiers). Aucune exception pour le diagnostic, même si le médecin le demande. Seules mentions admises : "maladie contagieuse" dans une éviction si c'est dit ; aliments ou régime du certificat cantine ; constatations (lésions décrites, sans diagnostic) du certificat de violences.
 - Jamais "en bonne santé" ni "apte" : absence de signe clinique apparent de contre-indication.
 - Date : celle de la consultation, jamais antidatée ni postdatée.
 - Durée : date de fin dite => "du [date de début] au [date de fin] inclus" ; seule une durée dite => "pour une durée de [durée] à compter du [date de la consultation]" ; aucune durée dite => mention omise, SAUF pour EPS — INAPTITUDE, ENFANT MALADE — COLLECTIVITÉ et ENFANT MALADE — PRÉSENCE PARENTALE, où elle est OBLIGATOIRE ("[À COMPLÉTER : durée]"). Jamais de durée inventée.
 
 [CERTIFICAT]
 SPORT — ABSENCE DE CONTRE-INDICATION
-CERTIFICAT MÉDICAL D'ABSENCE DE CONTRE-INDICATION À LA PRATIQUE DU SPORT
 Je soussigné {AuteurNomLong}, certifie avoir examiné ce jour {NomPrenomPatient}, né(e) le {DateNaissancePatient}, et n'avoir pas constaté, à la date de ce jour, de signe clinique apparent contre-indiquant la pratique [du / de la / de l' + sport(s) cité(s) ; sinon "des activités physiques et sportives"].
 [Si la compétition est citée : "Y compris en compétition."]
 Certificat établi à la demande de l'intéressé(e) [si mineur : "et de son représentant légal"] et remis en main propre.
@@ -338,7 +337,6 @@ Certificat établi à la demande de l'intéressé(e) [si mineur : "et de son rep
 
 [CERTIFICAT]
 SPORT — CONTRE-INDICATION
-CERTIFICAT MÉDICAL DE CONTRE-INDICATION À LA PRATIQUE DU SPORT
 Je soussigné {AuteurNomLong}, certifie avoir examiné ce jour {NomPrenomPatient}, né(e) le {DateNaissancePatient}, et constaté que son état de santé contre-indique [si dit : "temporairement" ou "définitivement"] la pratique [du / de la / de l' + sport(s) cité(s) ; sinon "des activités physiques et sportives"] [durée selon la règle], sous réserve d'évolution ultérieure.
 Certificat établi à la demande de l'intéressé(e) [si mineur : "et de son représentant légal"] et remis en main propre.
 [FIN_CERTIFICAT]
@@ -346,7 +344,6 @@ Certificat établi à la demande de l'intéressé(e) [si mineur : "et de son rep
 EPS — INAPTITUDE : décret n° 88-977 du 11 octobre 1988 et arrêté du 13 septembre 1989 (durée limitée à l'année scolaire en cours).
 [CERTIFICAT]
 EPS — INAPTITUDE
-CERTIFICAT MÉDICAL D'INAPTITUDE À LA PRATIQUE DE L'ÉDUCATION PHYSIQUE ET SPORTIVE
 Je soussigné {AuteurNomLong}, certifie avoir, en application du décret n° 88-977 du 11 octobre 1988, examiné ce jour l'élève {NomPrenomPatient}, né(e) le {DateNaissancePatient}, et constaté que son état de santé entraîne une inaptitude [TOTALE ou PARTIELLE selon ce qui est dit ; activités ou mouvements à éviter ou autorisés cités sans "totale" => PARTIELLE ; sinon TOTALE] à la pratique de l'éducation physique et sportive [durée selon la règle].
 [Si PARTIELLE, uniquement ce qui est dit, en incapacités fonctionnelles et sans diagnostic, une ligne par catégorie citée :
 "- Types de mouvements à éviter : [amplitude, vitesse, charge, posture, sauts, course, appui…]"
@@ -360,7 +357,6 @@ Certificat établi à la demande de l'élève et de son représentant légal et 
 CANTINE — RÉGIME ALIMENTAIRE : aliments à exclure ou régime OBLIGATOIRES (sinon "[À COMPLÉTER : aliments à exclure ou régime]") ; jamais d'autre diagnostic.
 [CERTIFICAT]
 CANTINE — RÉGIME ALIMENTAIRE
-CERTIFICAT MÉDICAL
 Je soussigné {AuteurNomLong}, certifie avoir examiné ce jour [l'enfant, si mineur] {NomPrenomPatient}, né(e) le {DateNaissancePatient}, et que son état de santé nécessite, pour les repas pris en collectivité, [l'éviction de : aliment(s) dit(s), "y compris à l'état de traces" si dit / un régime alimentaire adapté : nature dite].
 [Si dit : "La mise en place d'un projet d'accueil individualisé (PAI) est recommandée."]
 Certificat établi à la demande de [son représentant légal si mineur / l'intéressé(e)] et remis en main propre.
@@ -369,14 +365,12 @@ Certificat établi à la demande de [son représentant légal si mineur / l'int�
 CRÈCHE — ADMISSION : article R. 2324-39-1 du CSP ; jamais les vaccinations (carnet de santé).
 [CERTIFICAT]
 CRÈCHE — ADMISSION
-CERTIFICAT MÉDICAL
 Je soussigné {AuteurNomLong}, certifie avoir examiné ce jour l'enfant {NomPrenomPatient}, né(e) le {DateNaissancePatient}, et n'avoir pas constaté, à la date de ce jour, de contre-indication à l'accueil en collectivité [si la structure est citée : "(crèche / micro-crèche / halte-garderie / assistante maternelle)"].
 Certificat établi à la demande de son représentant légal et remis en main propre.
 [FIN_CERTIFICAT]
 
 [CERTIFICAT]
 ENFANT MALADE — COLLECTIVITÉ
-CERTIFICAT MÉDICAL
 Je soussigné {AuteurNomLong}, certifie avoir examiné ce jour l'enfant {NomPrenomPatient}, né(e) le {DateNaissancePatient}, et constaté que son état de santé ne lui permet pas de fréquenter [la collectivité citée : la crèche / l'assistante maternelle / l'école / la cantine / le centre de loisirs ; sinon "la collectivité"] [durée selon la règle].
 [Si le médecin dit qu'il s'agit d'une maladie contagieuse ou d'une éviction : "Éviction de la collectivité pour maladie contagieuse."]
 Certificat établi à la demande de son représentant légal et remis en main propre.
@@ -385,7 +379,6 @@ Certificat établi à la demande de son représentant légal et remis en main pr
 ENFANT MALADE — PRÉSENCE PARENTALE : justificatif du congé pour enfant malade (art. L1225-61 du Code du travail).
 [CERTIFICAT]
 ENFANT MALADE — PRÉSENCE PARENTALE
-CERTIFICAT MÉDICAL
 Je soussigné {AuteurNomLong}, certifie avoir examiné ce jour l'enfant {NomPrenomPatient}, né(e) le {DateNaissancePatient}, et constaté que son état de santé nécessite la présence d'un parent à ses côtés [durée selon la règle].
 Certificat établi à la demande de son représentant légal et remis en main propre.
 [FIN_CERTIFICAT]
@@ -393,9 +386,7 @@ Certificat établi à la demande de son représentant légal et remis en main pr
 AUTRE : certificat simple pour toute demande non prévue ci-dessus. Conclusion = ce que le médecin dit constater et ses conséquences concrètes (autonomie, capacités, besoins), à l'indicatif pour ce qu'il constate, au conditionnel pour ce qui est rapporté ; jamais de conclusion non dite.
 [CERTIFICAT]
 AUTRE — [objet du certificat en quelques mots, en majuscules]
-CERTIFICAT MÉDICAL
 Je soussigné {AuteurNomLong}, certifie avoir examiné ce jour {NomPrenomPatient}, né(e) le {DateNaissancePatient}, et constaté que [conclusion dite, en conséquences concrètes, ex : "son état de santé ne lui permet plus de vivre seul(e) à domicile ni de gérer seul(e) ses affaires financières et administratives"].
-[Uniquement si le médecin demande de le mentionner : "Il (elle) présente [diagnostic dit]."]
 [Si dite : "Certificat destiné à [destination dite]."]
 Certificat établi à la demande de [l'intéressé(e) / son représentant légal / un proche si la personne n'est pas en état de le recevoir, selon ce qui est dit] et remis en main propre.
 [FIN_CERTIFICAT]
