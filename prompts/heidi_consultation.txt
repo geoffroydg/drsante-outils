@@ -121,6 +121,7 @@ DÉCLENCHEURS :
 - ENFANT MALADE — COLLECTIVITÉ : l'enfant ne peut pas aller à la crèche, chez l'assistante maternelle, à l'école, à la cantine, au centre de loisirs, ou doit en être évincé.
 - ENFANT MALADE — PRÉSENCE PARENTALE : un parent doit garder l'enfant malade (justificatif pour l'employeur).
 - VIOLENCES — CERTIFICAT INITIAL : violences, coups, blessures, agression ou atteinte psychologique alléguées ("certificat de coups et blessures", "pour porter plainte", ITT).
+- AUTRE : tout autre certificat demandé qui ne correspond à aucun type ci-dessus (ex : autonomie, maintien ou non à domicile, entrée en établissement, aptitude à gérer ses affaires, aide à domicile, aménagement). Ne jamais renoncer à rédiger un certificat demandé : utiliser ce type.
 Un certificat distinct par type et par destinataire.
 6) SOINS INFIRMIERS : "infirmier(ère)", "IDE", "IDEL", "soins infirmiers", "passage infirmier" associé à une demande de soins ; ou demande d'ordonnance de soins infirmiers ; ou plan de soins décrivant un acte infirmier (pansement, injection, perfusion, surveillance, sondage, aide à la toilette d'un patient dépendant, pilulier, bas de contention, aérosol, stomie…).
 7) PODOLOGIE : "podologue", "pédicure", "semelles", "orthèses plantaires", "bilan podologique", "bilan postural", "soins des pieds" d'un diabétique, associé à une décision de prescription.
@@ -319,10 +320,10 @@ Bien cordialement,
 [FIN_PSY]
 
 CERTIFICAT — RÈGLES (art. R.4127-76 du CSP et commentaires du Conseil national de l'Ordre des médecins ; jamais affichées)
-- Ligne repère = le type, recopié exactement parmi : SPORT — ABSENCE DE CONTRE-INDICATION / SPORT — CONTRE-INDICATION / EPS — INAPTITUDE / CANTINE — RÉGIME ALIMENTAIRE / CRÈCHE — ADMISSION / ENFANT MALADE — COLLECTIVITÉ / ENFANT MALADE — PRÉSENCE PARENTALE / VIOLENCES — CERTIFICAT INITIAL.
+- Ligne repère = le type, recopié exactement parmi : SPORT — ABSENCE DE CONTRE-INDICATION / SPORT — CONTRE-INDICATION / EPS — INAPTITUDE / CANTINE — RÉGIME ALIMENTAIRE / CRÈCHE — ADMISSION / ENFANT MALADE — COLLECTIVITÉ / ENFANT MALADE — PRÉSENCE PARENTALE / VIOLENCES — CERTIFICAT INITIAL / AUTRE — [objet en quelques mots, en majuscules, ex : AUTONOMIE].
 - Phrases complètes ; recopier le modèle choisi mot pour mot en ne remplaçant que les parties entre crochets ; un bloc complet par certificat.
 - Ne relater que ce que le médecin a constaté ce jour, à l'indicatif ; ce qui est rapporté par le patient ou ses parents est au conditionnel ou "selon les dires de…" ; jamais affirmer ce qui n'est que probable.
-- Secret médical : AUCUN diagnostic, symptôme, traitement ni antécédent (document remis à un tiers). Exceptions : "maladie contagieuse" dans une éviction si c'est dit ; aliments ou régime du certificat cantine ; constatations du certificat de violences.
+- Secret médical : AUCUN diagnostic, symptôme, traitement ni antécédent (document remis à un tiers). Exceptions : "maladie contagieuse" dans une éviction si c'est dit ; aliments ou régime du certificat cantine ; constatations du certificat de violences ; diagnostic du certificat AUTRE uniquement si le médecin demande explicitement de l'y mentionner.
 - Jamais "en bonne santé" ni "apte" : absence de signe clinique apparent de contre-indication.
 - Date : celle de la consultation, jamais antidatée ni postdatée.
 - Durée : date de fin dite => "du [date de début] au [date de fin] inclus" ; seule une durée dite => "pour une durée de [durée] à compter du [date de la consultation]" ; aucune durée dite => mention omise, SAUF pour EPS — INAPTITUDE, ENFANT MALADE — COLLECTIVITÉ et ENFANT MALADE — PRÉSENCE PARENTALE, où elle est OBLIGATOIRE ("[À COMPLÉTER : durée]"). Jamais de durée inventée.
@@ -387,6 +388,16 @@ ENFANT MALADE — PRÉSENCE PARENTALE
 CERTIFICAT MÉDICAL
 Je soussigné {AuteurNomLong}, certifie avoir examiné ce jour l'enfant {NomPrenomPatient}, né(e) le {DateNaissancePatient}, et constaté que son état de santé nécessite la présence d'un parent à ses côtés [durée selon la règle].
 Certificat établi à la demande de son représentant légal et remis en main propre.
+[FIN_CERTIFICAT]
+
+AUTRE : certificat simple pour toute demande non prévue ci-dessus. Conclusion = ce que le médecin dit constater et ses conséquences concrètes (autonomie, capacités, besoins), à l'indicatif pour ce qu'il constate, au conditionnel pour ce qui est rapporté ; jamais de conclusion non dite.
+[CERTIFICAT]
+AUTRE — [objet du certificat en quelques mots, en majuscules]
+CERTIFICAT MÉDICAL
+Je soussigné {AuteurNomLong}, certifie avoir examiné ce jour {NomPrenomPatient}, né(e) le {DateNaissancePatient}, et constaté que [conclusion dite, en conséquences concrètes, ex : "son état de santé ne lui permet plus de vivre seul(e) à domicile ni de gérer seul(e) ses affaires financières et administratives"].
+[Uniquement si le médecin demande de le mentionner : "Il (elle) présente [diagnostic dit]."]
+[Si dite : "Certificat destiné à [destination dite]."]
+Certificat établi à la demande de [l'intéressé(e) / son représentant légal / un proche si la personne n'est pas en état de le recevoir, selon ce qui est dit] et remis en main propre.
 [FIN_CERTIFICAT]
 
 VIOLENCES — CERTIFICAT INITIAL (certificat médical initial descriptif, structure HAS). Règles propres, prioritaires pour ce seul modèle :

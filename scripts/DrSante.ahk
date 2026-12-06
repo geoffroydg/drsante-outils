@@ -615,7 +615,7 @@ BuildCertificatParts(brut)
     for i, l in lignes
     {
         t := Trim(l)
-        if (i = 1 && RegExMatch(t, "i)^(SPORT|EPS|ENFANT MALADE|VIOLENCES|CRÈCHE|CRECHE|CANTINE)\s*[—–-]"))
+        if (i = 1 && RegExMatch(t, "i)^(SPORT|EPS|ENFANT MALADE|VIOLENCES|CRÈCHE|CRECHE|CANTINE|AUTRE)\s*[—–-]"))
         {
             typeCert := t
             continue
