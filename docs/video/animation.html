@@ -555,6 +555,66 @@ const SCENES = [
   anim(t) { pop($('#fl'), P(t, 0, .8)); up($('#f1'), P(t, .5, 1.2)); up($('#f2'), P(t, 1, 1.7)); } },
 ];
 
+// Texte DIT par la voix off (plus parlé et plus vivant que les sous-titres).
+// Clé : s<scène>_<n° du sous-titre>. Absent : le sous-titre est lu tel quel (aDire).
+const VOIX = {
+  s01_0: "Bienvenue ! Voici Docteur Santé outils : de la dictée Heidi… directement dans votre dossier Docteur Santé.",
+  s01_1: "Je suis le docteur Geoffroy Daguerre. En quelques minutes, je vous montre comment l'installer… et surtout, comment l'utiliser !",
+  s02_0: "Le principe est simple. Pendant la consultation, Heidi vous écoute, et transcrit tout.",
+  s02_1: "À la fin, elle rédige une synthèse bien structurée, grâce à notre prompt commun.",
+  s02_2: "Et là, un simple raccourci souris… et tout se colle au bon endroit dans Docteur Santé !",
+  s02_3: "Règle d'or : rien n'est inventé. Seul ce qui a été dit en consultation est repris.",
+  s03_0: "Côté matériel ? Un PC Windows avec Docteur Santé, et un compte Heidi.",
+  s03_1: "Une souris, avec une molette qu'on peut cliquer.",
+  s03_2: "Et si vous voyez des enfants : une imprimante Brother, pour les étiquettes du carnet de santé. C'est facultatif.",
+  s04_0: "On commence ! Première étape : téléchargez le programme d'installation. Le lien est envoyé avec cette vidéo.",
+  s04_1: "Ensuite, double-cliquez sur le fichier.",
+  s04_2: "Pas de panique si Windows affiche cet écran bleu : le fichier n'est simplement pas signé.",
+  s04_3: "Cliquez sur Informations complémentaires… puis sur Exécuter quand même.",
+  s04_4: "Et c'est parti !",
+  s05_0: "La fenêtre d'installation s'ouvre. Bonne nouvelle : les réglages proposés conviennent presque toujours.",
+  s05_1: "Un seul point d'attention : le dossier patient. Choisissez un dossier neuf, ou vide, et en dehors de OneDrive.",
+  s05_2: "Pourquoi ? Parce qu'il est vidé automatiquement, chaque soir. Donc jamais Documents, ni le Bureau !",
+  s05_3: "Laissez cochés le lancement au démarrage, et le mode administrateur. Puis cliquez sur Installer.",
+  s05_4: "Windows demande l'autorisation, une seule fois : répondez Oui.",
+  s05_5: "Et voilà : tout s'installe tout seul, AutoHotkey compris.",
+  s06_0: "Troisième étape : le prompt Heidi. Dans la fenêtre Docteur Santé outils, cliquez sur Copier le prompt Heidi.",
+  s06_1: "Puis, dans Heidi, créez un nouveau modèle. Appelez-le, par exemple… Docteur Santé.",
+  s06_2: "Collez le prompt dans la partie Structure du modèle : Contrôle V.",
+  s06_3: "Enregistrez ! En consultation, il suffira de choisir ce modèle.",
+  s06_4: "Pastille verte ? Tout est prêt. Orange ? Le prompt a changé : il faut le recoller.",
+  s07_0: "Passons à la pratique ! En consultation, lancez Heidi avec ce modèle, comme d'habitude.",
+  s07_1: "À la fin, copiez la note complète de Heidi.",
+  s07_2: "Dans Docteur Santé, ouvrez la consultation, et cliquez dans le champ Anamnèse.",
+  s07_3: "Et maintenant : Contrôle, plus clic molette… Regardez : tout se remplit tout seul ! Pendant le collage, on ne touche à rien.",
+  s07_4: "Même les constantes !",
+  s07_5: "Pour un enfant, c'est Alt, plus clic molette. Et si vous avez l'imprimante, l'étiquette du carnet sort directement.",
+  s08_0: "Les courriers, ordonnances et certificats ? Un seul raccourci pour tout.",
+  s08_1: "Ouvrez un document vide dans Docteur Santé, et cliquez dedans.",
+  s08_2: "Puis : Majuscule, plus clic molette. Un menu affiche tous les documents préparés par Heidi.",
+  s08_3: "Un clic… et c'est collé !",
+  s08_4: "Pour le document suivant : nouveau document, même geste.",
+  s08_5: "Ceux déjà collés sont cochés. Pratique, pour ne rien oublier !",
+  s09_0: "Pendant ce temps, les documents extraits par Docteur Santé se rangent tout seuls dans le dossier patient.",
+  s09_1: "En fin de consultation : Contrôle, Alt, V.",
+  s09_2: "Le dossier patient et le presse-papiers sont vidés. Rien ne passe au patient suivant !",
+  s09_3: "Et par sécurité, un nettoyage automatique a lieu chaque soir.",
+  s10_0: "Petit récapitulatif des raccourcis, à garder en tête.",
+  s10_1: "Vous préférez d'autres touches ? Vous pouvez les changer : bouton Modifier les raccourcis.",
+  s11_0: "Les mises à jour ? Rien à faire : elles s'installent toutes seules, à l'ouverture de Windows.",
+  s11_1: "Si le prompt Heidi change, vous êtes prévenu. Il suffit de le recoller dans la partie Structure de votre modèle.",
+  s11_2: "Côté sécurité : le collage se fait uniquement dans Docteur Santé, et l'outil n'envoie aucune donnée patient.",
+  s11_3: "Un petit conseil : désactivez l'historique du presse-papiers de Windows.",
+  s12_0: "Vous êtes remplaçant ? Il existe une version sur clé USB, sans rien installer !",
+  s12_1: "Décompressez le fichier Docteur Santé Portable sur la clé, puis double-cliquez sur Docteur Santé point exe.",
+  s12_2: "Une icône apparaît près de l'horloge. Clic droit, pour copier le prompt Heidi… ou pour quitter.",
+  s12_3: "Et les raccourcis sont exactement les mêmes.",
+  s13_0: "Un message synthèse Heidi non valide ? Recopiez simplement la note complète de Heidi.",
+  s13_1: "Collage interrompu ? Revenez dans Docteur Santé, et relancez le raccourci.",
+  s13_2: "Et dans tous les cas : relisez toujours avant de valider.",
+  s14_0: "Merci de m'avoir suivi ! Une question, une suggestion ? N'hésitez surtout pas à me contacter. Bonnes consultations !",
+};
+
 // ---------------------------------------------------------------- moteur
 // Minutage : chaque scène a une table [temps réel, temps de scène]. Sans voix,
 // les deux sont égaux ; avec la voix (appliquerVoix), le passage qui suit un
@@ -566,7 +626,7 @@ function minuter() {
   DUREE = debut; window.DUREE = DUREE;
 }
 minuter();
-function appliquerVoix(durees, pause = .6) {
+function appliquerVoix(durees, pause = .35) {
   SCENES.forEach((s, i) => {
     const bornes = [...new Set([0, ...s.caps.map(c => c[0]), s.d])].sort((a, b) => a - b);
     const warp = [[0, 0]]; let reel = 0;
@@ -574,7 +634,7 @@ function appliquerVoix(durees, pause = .6) {
       const a = bornes[k], b = bornes[k + 1];
       const c = s.caps.findIndex(x => x[0] === a);
       const voix = c >= 0 ? durees[`s${String(i + 1).padStart(2, '0')}_${c}`] || 0 : 0;
-      reel += Math.max(b - a, voix ? voix + pause : 0);
+      reel += voix ? Math.max((b - a) * .7, voix + pause) : b - a;
       warp.push([reel, b]);
     }
     s.warp = warp; s.dr = reel;
@@ -589,7 +649,7 @@ function aDire(x) {
     .replace(/ \+ /g, ' plus ').replace(/DrSante-Installation\.exe/g, 'Docteur Santé Installation').replace(/DrSante-Portable\.zip/g, 'Docteur Santé Portable, point zip')
     .replace(/DrSante\.exe/g, 'Docteur Santé, point exe').replace(/[«»]/g, '').replace(/\bDr\b/g, 'Docteur').replace(/\s+([,.!])/g, '$1').replace(/ :/g, ',').replace(/\s+/g, ' ').replace(/\s+([,.!])/g, '$1').trim();
 }
-function repliques() { return SCENES.flatMap((s, i) => s.caps.map(([a, x], k) => ({ id: `s${String(i + 1).padStart(2, '0')}_${k}`, texte: aDire(x),
+function repliques() { return SCENES.flatMap((s, i) => s.caps.map(([a, x], k) => ({ id: `s${String(i + 1).padStart(2, '0')}_${k}`, texte: VOIX[`s${String(i + 1).padStart(2, '0')}_${k}`] || aDire(x),
   debut: s.t0 + versReel(s, a) }))); }
 let courante = -1;
 const stage = document.getElementById('stage'), cur = document.getElementById('cur'), ring = document.getElementById('ring');

@@ -1,5 +1,5 @@
-# Fond musical doux, entièrement synthétisé (aucun morceau protégé) :
-# nappes d'accords lentes + arpège léger, avec écho. Sortie WAV stéréo 48 kHz.
+# Fond musical doux et rythmé, entièrement synthétisé (aucun morceau protégé) :
+# nappe d'accords, arpège léger à 120/min, basse souple, avec écho. Sortie WAV stéréo 48 kHz.
 #   python musique.py duree_en_secondes sortie.wav
 import sys, wave
 import numpy as np
@@ -26,11 +26,14 @@ def note(m, debut, long, vol, pan, attaque=1.5, brillance=1):
 k = 0
 while k * mes < duree + mes:
     a = accords[k % 4]
-    for j, m in enumerate(a):                       # nappe
-        note(m, k * mes, mes * 1.25, .055, .3 + .13 * j, attaque=2.5, brillance=2)
-    for j in range(8):                              # arpège discret
-        m = a[[0, 1, 2, 3, 2, 1, 2, 3][j]] + 12
-        note(m, k * mes + j * 1.0 + .5, 3.0, .03, .5 + .3 * np.sin(j), attaque=.01, brillance=3)
+    for j, m in enumerate(a):                       # nappe douce
+        note(m, k * mes, mes * 1.2, .04, .3 + .13 * j, attaque=2.0, brillance=2)
+    motif = [0, 2, 1, 3, 2, 1, 3, 2]
+    for j in range(16):                             # arpège léger, une note par demi-temps (120/min)
+        m = a[motif[j % 8]] + 12 + (12 if j % 8 == 3 else 0)
+        note(m, k * mes + j * .5, 1.6, .028 if j % 2 else .036, .5 + .3 * np.sin(j * .7), attaque=.008, brillance=3)
+    for j in range(4):                              # basse souple sur chaque temps fort
+        note(a[0] - 12, k * mes + j * 2, 1.8, .07, .5, attaque=.02, brillance=1)
     k += 1
 
 # Écho / espace
