@@ -324,19 +324,41 @@ function Repair-DossierPatient {
 $script:TypesConvertibles = @{
     image = @('jpg', 'jpeg', 'jfif', 'png', 'gif', 'bmp', 'webp', 'svg')
     tiff  = @('tif', 'tiff')
-    texte = @('txt', 'csv', 'log', 'xml', 'json')
+    # hpr / hprim / hpm : resultats de laboratoire (format HPRIM, texte)
+    texte = @('txt', 'csv', 'log', 'xml', 'json', 'hpr', 'hprim', 'hpm', 'hps', 'ok', 'res')
     html  = @('htm', 'html', 'mht', 'mhtml')
     word  = @('doc', 'docx', 'docm', 'dot', 'dotx', 'rtf', 'odt')
     excel = @('xls', 'xlsx', 'xlsm', 'ods')
     ppt   = @('ppt', 'pptx', 'pps', 'ppsx', 'odp')
 }
 
+# Jamais convertis (deja PDF, ou binaires sans rendu possible)
+$script:TypesNonConvertibles = @('pdf', 'zip', '7z', 'rar', 'exe', 'dll', 'msi', 'lnk', 'mp3', 'wav',
+    'mp4', 'avi', 'mov', 'dcm', 'heic', 'eml', 'msg', 'lbx', 'db', 'tmp')
+
+# Fichier texte d'extension inconnue (s'ouvre dans le Bloc-notes) ?
+# On lit le debut : un fichier texte ne contient pas d'octet nul.
+function Test-FichierTexte([IO.FileInfo]$Fichier) {
+    if ($Fichier.Length -le 0 -or $Fichier.Length -gt 20MB) { return $false }
+    try {
+        $fs = [IO.File]::Open($Fichier.FullName, 'Open', 'Read', 'ReadWrite')
+        try {
+            $buf = New-Object byte[] 4096
+            $n = $fs.Read($buf, 0, $buf.Length)
+        } finally { $fs.Close() }
+        for ($i = 0; $i -lt $n; $i++) { if ($buf[$i] -eq 0) { return $false } }
+        return ($n -gt 0)
+    } catch { return $false }
+}
+
 # Type de conversion d'un fichier ('' = non convertible ou deja PDF)
 function Get-TypeConversion([IO.FileInfo]$Fichier) {
     $ext = $Fichier.Extension.TrimStart('.').ToLowerInvariant()
+    if ($script:TypesNonConvertibles -contains $ext) { return '' }
     foreach ($t in $script:TypesConvertibles.Keys) {
         if ($script:TypesConvertibles[$t] -contains $ext) { return $t }
     }
+    if (Test-FichierTexte $Fichier) { return 'texte' }
     return ''
 }
 
