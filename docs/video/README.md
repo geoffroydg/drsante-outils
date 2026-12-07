@@ -1,16 +1,16 @@
 # Guide vidéo animé
 
-Vidéo de présentation de Dr Santé outils pour les confrères (≈ 4 min 45, 1920 × 1080, voix off, musique douce, sous-titres).
+Vidéo de présentation de Dr Santé outils pour les confrères (≈ 4 min, 1920 × 1080, voix off, musique douce, sous-titres).
 Réalisée par le Dr Geoffroy Dagher (prononcer « Daguerre »).
 
 - `animation.html` : l'animation (ouvrir dans un navigateur = aperçu en direct, muet).
-- `voix.py` : voix off générée **en local** avec [VoiceStudio](https://github.com/debpalash/voicestudio) (moteur OmniVoice) ; aucun texte envoyé en ligne. Prononciation adaptée automatiquement (« Dagher » → « Daguerre », « Ctrl » → « Contrôle »).
+- `voix.py` : voix off générée **en local** avec [VoiceStudio](https://github.com/debpalash/voicestudio) (moteur VoxCPM2, voix de référence `voix_reference.wav`, consigne de ton, contrôle automatique de chaque réplique) ; aucun texte envoyé en ligne. Prononciation adaptée automatiquement (« Dagher » → « Daguerre », « Ctrl » → « Contrôle »).
 - `musique.py` : fond musical doux, synthétisé (libre de droits), baissé automatiquement quand la voix parle.
 - `fabriquer_video.js` : assemble images, voix et musique en MP4 + sous-titres `.srt`. Le minutage de chaque scène s'adapte à la durée de la voix.
 
 ```bash
 node fabriquer_video.js --repliques repliques.json
-PYTHONPATH=<clone voicestudio> python voix.py repliques.json voix/
+PYTHONPATH=<clone voicestudio> python voix.py repliques.json voix/   # VoxCPM2 (pip install "voxcpm>=2.0.3" librosa)
 python musique.py 300 musique.wav
 node fabriquer_video.js DrSante-outils-guide.mp4 --voix voix --musique musique.wav
 ```
