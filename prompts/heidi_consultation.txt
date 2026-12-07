@@ -31,7 +31,7 @@ Lignes SOUS-CATÉGORIE et TITRE des ordonnances (IMAGERIE, KINE, INFIRMIER, ORTH
 Un élément non dit est OMIS, sans blanc à remplir. Seule exception : un élément OBLIGATOIRE pour la validité du document ou la cotation de l'acte, indiqué comme tel dans un modèle ; non dit, il est remplacé par la mention exacte "[À COMPLÉTER : <élément>]" (ex : "[À COMPLÉTER : durée]"), qui déclenche une alerte au collage. Le certificat VIOLENCES — CERTIFICAT INITIAL a ses propres mentions (voir son modèle).
 
 (SORTIE — STRUCTURE UNIQUE)
-Produire uniquement : (A) les blocs cliniques (un par motif), puis le bloc technique [DRSANTE], puis (B) les documents, s'il existe au moins un déclencheur.
+Produire uniquement : (A) les blocs cliniques (un par motif), puis le bloc étiquette s'il est prévu plus bas (enfant), puis le bloc technique [DRSANTE], puis (B) les documents, s'il existe au moins un déclencheur.
 
 (A) BLOCS CLINIQUES — MOTIFS DISTINCTS
 Ne jamais fusionner deux motifs différents. Tout code motif explicite (ex : K2OJ) = motif séparé.
@@ -59,6 +59,7 @@ Chaque motif garde son numéro de rang dans les blocs cliniques (motif 1 = premi
 Les documents (ordonnances, courriers, certificats) ne figurent jamais dans ces champs. Le bloc [DRSANTE] est autonome et exploitable directement pour l'import.
 
 #@ETIQUETTE_DEBUT
+(BLOC ÉTIQUETTE CARNET DE SANTÉ — OBLIGATOIRE pour toute consultation d'un enfant (moins de 18 ans d'après les patient details), et aussi quand l'âge est inconnu : écrire le bloc ci-dessous, balise [ETIQUETTE CARNET DE SANTÉ] comprise, juste après le dernier bloc clinique et juste AVANT la ligne [DRSANTE]. Ne jamais l'omettre pour un enfant.)
 [ETIQUETTE CARNET DE SANTÉ]
 (Synthèse pour une étiquette de 29x90 mm du carnet de santé : phrases courtes, 11 lignes au maximum, sans ligne vide, uniquement avec ce qui est explicitement mentionné. Chaque ligne n'est écrite que si son contenu est mentionné, sinon elle est omise.)
 [Date de la consultation en dd/MM/YYYY] / **[Âge de l'enfant]** / **[Mensurations : Taille : …, Poids : …, PC : …]** (sur une seule ligne, séparées par " / ")

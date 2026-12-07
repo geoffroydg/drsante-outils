@@ -377,7 +377,9 @@ ImportDrSante(mode)
     if (mode = "enfant" && ETIQUETTE_ACTIVE)
     {
         etiquette := ExtractEtiquette(heidiText)
-        if (etiquette != "")
+        if (etiquette = "")
+            ShowCourrierTooltip("Pas d'étiquette carnet de santé dans la synthèse Heidi (prompt à jour ?).")
+        else
         {
             try
             {
