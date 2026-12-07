@@ -8,7 +8,9 @@
 #
 # Outils utilises (deja presents sur le poste, rien a installer) :
 #   - images, texte, HTML : Microsoft Edge (ou Chrome) en mode invisible,
-#     reseau coupe (aucune adresse internet n'est resolue) ;
+#     utilise comme simple moteur d'impression : profil vierge et jetable
+#     (aucun compte, aucune synchro), JavaScript, rapports de plantage et
+#     SmartScreen desactives, reseau coupe (DNS bloque + proxy inexistant) ;
 #   - Word / Excel / PowerPoint : Microsoft Office s'il est installe,
 #     sinon LibreOffice s'il est installe ; sinon le fichier reste tel quel.
 # La conversion travaille sur une COPIE dans un dossier temporaire, supprime
@@ -32,6 +34,10 @@ $tenu = $false
 try { $tenu = $mutex.WaitOne([TimeSpan]::FromMinutes(20)) }
 catch [System.Threading.AbandonedMutexException] { $tenu = $true }
 if (-not $tenu) { exit }
+
+# Restes d'une conversion interrompue (PC eteint en cours) : supprimes
+Get-ChildItem -LiteralPath ([IO.Path]::GetTempPath()) -Directory -Filter 'DrSantePdf_*' -ErrorAction SilentlyContinue |
+    ForEach-Object { Remove-Item -LiteralPath $_.FullName -Recurse -Force -ErrorAction SilentlyContinue }
 
 $tmpRoot = Join-Path ([IO.Path]::GetTempPath()) ('DrSantePdf_' + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $tmpRoot -Force | Out-Null
@@ -65,7 +71,14 @@ function Convert-ParNavigateur([string]$Page, [string]$Pdf) {
     $arguments = @(
         '--headless', '--disable-gpu', '--no-first-run', '--no-default-browser-check',
         '--disable-extensions', '--disable-sync', '--disable-background-networking',
-        '--disable-component-update', '--host-resolver-rules="MAP * ~NOTFOUND"',
+        '--disable-component-update', '--disable-default-apps', '--disable-domain-reliability',
+        '--disable-breakpad', '--disable-crash-reporter', '--no-pings', '--metrics-recording-only',
+        '--disable-features=msSmartScreenProtection,AutofillServerCommunication,OptimizationHints,Translate',
+        '--blink-settings=scriptEnabled=false',
+        # RESEAU COUPE, double verrou : aucun nom d'internet n'est resolu, et
+        # toute connexion (meme vers une adresse IP) part vers un proxy inexistant
+        '--host-resolver-rules="MAP * ~NOTFOUND"',
+        '--proxy-server="127.0.0.1:9"', '--proxy-bypass-list="<-loopback>"',
         ('--user-data-dir="{0}"' -f $profil),
         '--no-pdf-header-footer', '--print-to-pdf-no-header',
         ('--print-to-pdf="{0}"' -f $Pdf),
