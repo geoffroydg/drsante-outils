@@ -882,6 +882,21 @@ CopierPressePapiersPrive(texte)
         A_Clipboard := texte
 }
 
+;---------------------------------------------------------------
+; Retire les marques de mise en forme Markdown / HTML de Heidi
+; (**gras**, __gras__, <u>souligne</u>, *italique*, _italique_, # titres).
+;---------------------------------------------------------------
+NettoyerMiseEnForme(t)
+{
+    t := RegExReplace(t, "i)</?(u|b|i|em|strong|span|mark)\b[^>]*>", "")
+    t := StrReplace(t, "**", "")
+    t := StrReplace(t, "__", "")
+    t := RegExReplace(t, "(?<![\w*])\*(?=\S)([^*\r\n]+?)(?<=\S)\*(?![\w*])", "$1")
+    t := RegExReplace(t, "(?<![\w_])_(?=\S)([^_\r\n]+?)(?<=\S)_(?![\w_])", "$1")
+    t := RegExReplace(t, "m)^[ \t]*#{1,6}[ \t]+", "")
+    return t
+}
+
 PasteToField(textValue)
 {
     if (textValue = "")
@@ -892,6 +907,8 @@ PasteToField(textValue)
 
     ; Macros Dr Sante parfois ecrites {{Macro}} par Heidi : une seule paire
     textValue := RegExReplace(textValue, "\{\{(\w+)\}\}", "{$1}")
+    ; Dr Sante n'affiche ni gras, ni souligne, ni italique : marques retirees
+    textValue := NettoyerMiseEnForme(textValue)
     CopierPressePapiersPrive(textValue)
     Sleep(150)
     ; SECURITE : ne jamais coller de donnees patient ailleurs que dans Dr Sante
