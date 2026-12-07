@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Dr Santé outils – guide vidéo animé</title>
+<!--
+  Guide vidéo animé (1920 x 1080). render(t) dessine l'image à l'instant t
+  (secondes) : fabriquer_video.js capture chaque image et monte le MP4.
+  Ouvrir ce fichier dans un navigateur le joue en direct (aperçu).
+  Aucune donnée patient : exemples entièrement fictifs.
+-->
+<style>
+  :root { --bleu:#0E3A6B; --petrole:#0F6E8C; --vert:#16A89E; --orange:#E8892B; --rouge:#D9534F; --gris:#5b6b7b; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html, body { width:1920px; height:1080px; overflow:hidden; background:#000; }
+  body { font-family:Inter, "Noto Sans", sans-serif; color:#14212e; }
+  #root { position:absolute; inset:0; }
+  #bg { position:absolute; inset:0; background:#EEF4F8; overflow:hidden; }
+  .blob { position:absolute; border-radius:50%; filter:blur(90px); opacity:.55; }
+  #stage { position:absolute; inset:0; }
+  .abs { position:absolute; }
+  .title { position:absolute; left:90px; top:56px; font-size:54px; font-weight:800; color:var(--bleu); letter-spacing:-.5px; }
+  .title small { display:block; font-size:28px; font-weight:600; color:var(--petrole); letter-spacing:2px; text-transform:uppercase; margin-bottom:6px; }
+
+  /* Fenêtres */
+  .win { position:absolute; background:#fff; border-radius:16px; box-shadow:0 24px 70px rgba(14,40,70,.25); overflow:hidden; font-family:"Segoe UI", Inter, sans-serif; }
+  .tb { height:52px; background:#e9eff4; display:flex; align-items:center; padding:0 20px; font-size:22px; color:#2b3a47; gap:12px; font-weight:600; }
+  .tb .x { margin-left:auto; color:#8a97a3; letter-spacing:18px; font-weight:400; }
+  .tb.heidi { background:#2D1E5C; color:#fff; }
+  .tb.ds { background:#1f5d8c; color:#fff; }
+  .btn { display:inline-block; padding:14px 26px; border-radius:10px; font-size:24px; font-weight:600; border:2px solid #c3ced8; background:#f7f9fb; color:#1d2b38; white-space:nowrap; }
+  .btn.p { background:var(--petrole); color:#fff; border-color:var(--petrole); }
+  .btn.h { background:#6C4CE0; color:#fff; border-color:#6C4CE0; }
+  .field { border:2px solid #c9d3dc; border-radius:8px; padding:10px 14px; font-size:22px; color:#22313d; background:#fff; min-height:48px; line-height:1.35; }
+  .lab { font-size:19px; font-weight:700; color:#1f5d8c; margin:12px 0 5px; text-transform:uppercase; letter-spacing:.5px; }
+  .focus { border-color:var(--orange); box-shadow:0 0 0 4px rgba(232,137,43,.25); }
+  .card { position:absolute; background:#fff; border-radius:24px; box-shadow:0 14px 40px rgba(14,58,107,.14); padding:34px 40px; }
+  .card h3 { font-size:34px; color:var(--petrole); margin-bottom:10px; }
+  .card p { font-size:28px; line-height:1.4; color:#33475b; }
+  .bubble { position:absolute; background:#fff4e8; border:3px solid var(--orange); border-radius:20px; padding:24px 30px; font-size:28px; line-height:1.4; box-shadow:0 14px 40px rgba(0,0,0,.15); }
+  .good { position:absolute; background:#e5f7f3; border:3px solid var(--vert); border-radius:20px; padding:22px 30px; font-size:32px; font-weight:700; color:#0c6f67; box-shadow:0 14px 40px rgba(0,0,0,.12); }
+  .toast { position:absolute; background:#1d2b38; color:#fff; border-radius:14px; padding:20px 28px; font-size:24px; box-shadow:0 14px 40px rgba(0,0,0,.3); }
+  .toast b { display:block; font-size:20px; opacity:.75; margin-bottom:6px; font-weight:600; }
+  .menu { position:absolute; background:#fff; border:1px solid #c9d3dc; border-radius:10px; box-shadow:0 16px 40px rgba(0,0,0,.25); font-size:24px; padding:8px 0; font-family:"Segoe UI", Inter, sans-serif; }
+  .menu div { padding:12px 28px 12px 50px; position:relative; white-space:nowrap; }
+  .menu div.sel { background:#dcecf8; }
+  .menu div .ck { position:absolute; left:16px; color:var(--vert); font-weight:800; }
+  .dot { display:inline-block; width:22px; height:22px; border-radius:50%; vertical-align:middle; margin-right:10px; }
+  .wave { display:flex; align-items:center; gap:6px; height:120px; }
+  .wave i { display:block; width:10px; border-radius:5px; background:#8C6CF0; }
+  .sel-text { background:#b8d7ff; }
+  .mono { font-family:"DejaVu Sans Mono", monospace; }
+  .file { position:absolute; width:110px; text-align:center; font-size:17px; color:#33475b; }
+  .file .ic { width:80px; height:100px; margin:0 auto 8px; background:#fff; border:3px solid #9fb3c4; border-radius:6px 26px 6px 6px; position:relative; }
+  .file .ic::after { content:"PDF"; position:absolute; bottom:12px; left:0; right:0; font-size:18px; font-weight:800; color:var(--rouge); }
+  .tile { position:absolute; width:380px; height:330px; background:#fff; border-radius:28px; box-shadow:0 14px 40px rgba(14,58,107,.14); text-align:center; padding-top:40px; }
+  .tile .lbl { font-size:32px; font-weight:700; margin-top:24px; }
+  .tile .sub2 { font-size:22px; color:var(--gris); margin-top:8px; }
+  .row { position:absolute; left:220px; width:1480px; height:130px; background:#fff; border-radius:22px; box-shadow:0 10px 30px rgba(14,58,107,.1); display:flex; align-items:center; padding:0 50px; font-size:38px; }
+  .row .g { width:560px; }
+
+  /* Éléments globaux */
+  .key { display:inline-block; font:700 40px/1 Inter, sans-serif; padding:16px 24px; border-radius:14px; background:#fff; color:#14212e;
+         border:3px solid #b9c6d2; box-shadow:0 7px 0 #9fb0c0; margin:0 6px; vertical-align:middle; }
+  .key.on { transform:translateY(6px); box-shadow:0 1px 0 #9fb0c0; background:#ffe9d2; border-color:var(--orange); }
+  #hud { position:absolute; right:60px; top:60px; background:rgba(255,255,255,.96); border-radius:22px; padding:22px 30px; box-shadow:0 14px 40px rgba(0,0,0,.2); display:none; align-items:center; gap:6px; z-index:50; }
+  #hud .plus { font-size:40px; color:var(--gris); margin:0 4px; }
+  .mouse { display:inline-block; width:64px; height:96px; border:5px solid #14212e; border-radius:34px; position:relative; vertical-align:middle; background:#fff; margin-left:8px; }
+  .mouse i { position:absolute; left:50%; top:14px; width:12px; height:26px; margin-left:-6px; background:#9fb0c0; border-radius:6px; }
+  .mouse.on i { background:var(--orange); box-shadow:0 0 0 8px rgba(232,137,43,.35); }
+  #cur { position:absolute; left:0; top:0; width:44px; height:56px; z-index:60; display:none; transform-origin:0 0; filter:drop-shadow(0 4px 6px rgba(0,0,0,.35)); }
+  #ring { position:absolute; width:80px; height:80px; margin:-40px 0 0 -40px; border-radius:50%; border:6px solid var(--orange); z-index:59; display:none; }
+  #cap { position:absolute; left:50%; bottom:40px; transform:translateX(-50%); max-width:1700px; width:max-content; background:rgba(10,25,40,.9); color:#fff;
+         font-size:38px; line-height:1.35; padding:16px 36px; border-radius:14px; text-align:center; z-index:70; }
+  #cap:empty { display:none; }
+  #prog { position:absolute; left:0; bottom:0; height:6px; background:var(--vert); z-index:80; }
+</style>
+</head>
+<body>
+<div id="root">
+  <div id="bg">
+    <div class="blob" id="b1" style="width:900px;height:900px;background:#bfe6e2"></div>
+    <div class="blob" id="b2" style="width:800px;height:800px;background:#c9daf0"></div>
+  </div>
+  <div id="stage"></div>
+  <div id="hud"></div>
+  <div id="ring"></div>
+  <svg id="cur" viewBox="0 0 22 28"><path d="M2 2 L2 22 L7.5 17 L11 25.5 L14.5 24 L11 16 L18.5 16 Z" fill="#fff" stroke="#111" stroke-width="1.8" stroke-linejoin="round"/></svg>
+  <div id="cap"></div>
+  <div id="prog"></div>
+</div>
+
+<script>
+// ---------------------------------------------------------------- outils
+const cl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const io = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;      // ease in-out
+const back = x => { const c = 1.7; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+const P = (t, a, b) => io(cl((t - a) / (b - a)));                              // progression adoucie
+const L = (t, a, b) => cl((t - a) / (b - a));                                   // progression linéaire
+const $ = s => document.querySelector('#stage ' + s);
+const $$ = s => [...document.querySelectorAll('#stage ' + s)];
+function up(el, p, d = 40) { if (!el) return; el.style.opacity = p; el.style.transform = `translateY(${(1 - p) * d}px)`; }
+function pop(el, p) { if (!el) return; el.style.opacity = cl(p * 2); el.style.transform = `scale(${p <= 0 ? .5 : .5 + .5 * back(p)})`; }
+function slide(el, p, dx) { if (!el) return; el.style.opacity = cl(p * 1.5); el.style.transform = `translateX(${(1 - p) * dx}px)`; }
+function typ(el, s, p) { if (!el) return; const n = Math.round(cl(p) * s.length); el.textContent = s.slice(0, n); }
+function vis(el, on) { if (el) el.style.visibility = on ? 'visible' : 'hidden'; }
+function waveform(el, t, on) {
+  if (!el) return;
+  if (!el.children.length) el.innerHTML = '<i></i>'.repeat(+el.dataset.n || 40);
+  [...el.children].forEach((b, i) => {
+    const h = on ? 14 + 90 * Math.abs(Math.sin(t * 7 + i * .7) * Math.sin(t * 2.3 + i * .23)) : 8;
+    b.style.height = h + 'px';
+  });
+}
+const ARROW = c => `<svg width="140" height="60" viewBox="0 0 140 60"><path d="M5 30 H115 M95 10 L120 30 L95 50" stroke="${c}" stroke-width="10" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const LOGO = s => `<svg width="${s}" height="${s}" viewBox="0 0 256 256"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0E3A6B"/><stop offset=".55" stop-color="#0F6E8C"/><stop offset="1" stop-color="#16A89E"/></linearGradient></defs>
+  <rect class="lg0" x="6" y="6" width="244" height="244" rx="58" fill="url(#lg)"/>
+  <rect class="lg1" x="70" y="52" width="48" height="152" rx="14" fill="#fff"/><rect class="lg2" x="22" y="104" width="144" height="48" rx="14" fill="#fff"/>
+  <rect class="lg3" x="184" y="92" width="14" height="72" rx="7" fill="#fff" opacity=".95"/><rect class="lg4" x="206" y="70" width="14" height="116" rx="7" fill="#fff" opacity=".85"/></svg>`;
+
+// Exemple FICTIF de consultation (aucune donnée réelle)
+const EX = {
+  anam: "Douleur du genou droit depuis 10 jours, apparue après une randonnée. Pas de traumatisme direct.",
+  exam: "Genou droit sec, mobilité complète, douleur à la palpation de l'interligne interne.",
+  diag: "Gonalgie droite d'allure mécanique.",
+  synt: "Repos relatif, antalgiques, kinésithérapie. Revoir si persistance à 3 semaines.",
+  cst: ["175", "72", "98", "128", "78", "68", "36,8"],
+  kine: "Kinésithérapie : renforcement musculaire du quadriceps et rééducation proprioceptive du genou droit. 10 séances.",
+  certif: "Je soussigné, certifie avoir examiné ce jour PATIENT Exemple et n'avoir constaté aucun signe clinique contre-indiquant la pratique de la randonnée.",
+  courrier: "Cher confrère, je vous adresse ce patient pour avis concernant une gonalgie droite persistante. Pensez-vous qu'une imagerie complémentaire soit nécessaire ?"
+};
+
+// ---------------------------------------------------------------- scènes
+// d : durée (s) ; caps : [début, sous-titre] ; cur : [instant, cible] (cible :
+// [x,y] ou sélecteur CSS, éventuellement [sélecteur, dx, dy]) ; clicks : instants ;
+// hud : [début, fin, touches, molette ?] ; anim(t) : animation propre.
+const SCENES = [
+
+// 1. INTRO ---------------------------------------------------------------
+{ d: 7.5, dark: true,
+  caps: [[.8, "Dr Santé outils : de la dictée Heidi au dossier Dr Santé."], [3.8, "Un guide du Dr Geoffroy Dagher, pour l'installer et l'utiliser."]],
+  html: `<div class="abs" id="lgw" style="left:180px;top:300px">${LOGO(300)}</div>
+    <div class="abs" style="left:560px;top:330px">
+      <div id="t1" style="font-size:120px;font-weight:800;color:#fff;letter-spacing:-2px">Dr Santé outils</div>
+      <div id="t2" style="font-size:52px;color:#e4f5f3;margin-top:8px">De la dictée Heidi au dossier Dr Santé, en un clic</div>
+      <div id="t3" style="font-size:38px;color:#cfe7ef;margin-top:60px">Guide vidéo · réalisé par le <b style="color:#fff">Dr Geoffroy Dagher</b></div>
+    </div>`,
+  anim(t) {
+    const g = $('#lgw svg');
+    pop($('#lgw'), P(t, 0, .9));
+    [['.lg1', .5], ['.lg2', .7]].forEach(([s, a]) => { const e = g.querySelector(s); e.style.transformOrigin = '94px 128px'; e.style.transform = `scale(${P(t, a, a + .5)})`; });
+    [['.lg3', 1.0], ['.lg4', 1.15]].forEach(([s, a], i) => { const e = g.querySelector(s); e.style.transformOrigin = `${191 + 22 * i}px 128px`;
+      e.style.transform = `scaleY(${P(t, a, a + .4) * (1 + (t > 1.6 ? .25 * Math.sin(t * 6 + i * 1.5) : 0))})`; });
+    slide($('#t1'), P(t, 1.2, 2.0), 80); slide($('#t2'), P(t, 1.7, 2.5), 80); up($('#t3'), P(t, 3.2, 4.0));
+  } },
+
+// 2. LE PRINCIPE ------------------------------------------------------------
+{ d: 17,
+  caps: [[0, "Pendant la consultation, Heidi écoute et transcrit."], [5.6, "Elle rédige une synthèse structurée, avec notre prompt commun."],
+         [9.2, "Un raccourci souris la colle au bon endroit dans Dr Santé."], [13.6, "Règle d'or : rien n'est inventé. Seul ce qui a été dit est repris."]],
+  html: `<div class="title"><small>Le principe</small>Heidi → Dr Santé</div>
+    <div class="win" id="wh" style="left:90px;top:220px;width:760px;height:680px">
+      <div class="tb heidi">Heidi<span class="x">–✕</span></div>
+      <div style="padding:26px 34px">
+        <div style="display:flex;align-items:center;gap:18px"><span class="dot" id="rec" style="background:#e0453a;width:30px;height:30px"></span><b style="font-size:26px" id="rect">Enregistrement… 08:42</b></div>
+        <div class="wave" id="wv" style="margin:14px 0"></div>
+        <div id="tr" style="font-size:24px;color:#555;font-style:italic;height:70px"></div>
+        <div id="note" style="margin-top:12px;font-size:21px;line-height:1.5">
+          <div class="nl"><b style="color:#6C4CE0">ANAMNÈSE</b> Douleur du genou droit depuis 10 jours…</div>
+          <div class="nl"><b style="color:#6C4CE0">EXAMEN</b> Genou droit sec, mobilité complète…</div>
+          <div class="nl"><b style="color:#6C4CE0">DIAGNOSTIC</b> Gonalgie droite d'allure mécanique.</div>
+          <div class="nl"><b style="color:#6C4CE0">SYNTHÈSE</b> Repos relatif, antalgiques…</div>
+          <div class="nl"><b style="color:#6C4CE0">CONSTANTES</b> 175 cm · 72 kg · 128/78 …</div>
+          <div class="nl"><b style="color:#6C4CE0">DOCUMENTS</b> Ordonnance kiné · Courrier</div>
+        </div>
+      </div>
+    </div>
+    <div class="abs" id="arr" style="left:880px;top:520px">${ARROW('#16A89E')}</div>
+    <div class="win" id="wd" style="left:1050px;top:220px;width:780px;height:680px">
+      <div class="tb ds">Dr Santé · Consultation<span class="x">–✕</span></div>
+      <div style="padding:14px 30px">
+        <div class="lab">Anamnèse</div><div class="field" id="f1" style="height:84px"></div>
+        <div class="lab">Examen</div><div class="field" id="f2" style="height:84px"></div>
+        <div class="lab">Diagnostic</div><div class="field" id="f3"></div>
+        <div class="lab">Synthèse</div><div class="field" id="f4" style="height:84px"></div>
+      </div>
+    </div>
+    <div class="good" id="gold" style="left:560px;top:800px;width:800px;text-align:center">Rien n'est inventé.<div style="font-size:24px;font-weight:500;color:#33475b;margin-top:6px">Vous relisez toujours avant de valider.</div></div>`,
+  anim(t) {
+    slide($('#wh'), P(t, 0, .8), -120); slide($('#wd'), P(t, 8.4, 9.2), 120); slide($('#arr'), P(t, 8.8, 9.4), -40);
+    waveform($('#wv'), t, t < 5.6);
+    $('#rec').style.opacity = t < 5.6 ? (Math.sin(t * 6) > 0 ? 1 : .35) : .2;
+    $('#rect').textContent = t < 5.6 ? 'Enregistrement… 08:' + String(30 + Math.floor(t * 2)).padStart(2, '0') : 'Synthèse prête';
+    typ($('#tr'), "« Docteur, j'ai mal au genou droit depuis une dizaine de jours, depuis une randonnée… »", L(t, .8, 5));
+    $$('.nl').forEach((e, i) => up(e, P(t, 5.8 + i * .45, 6.3 + i * .45), 20));
+    typ($('#f1'), EX.anam, L(t, 9.6, 10.9)); typ($('#f2'), EX.exam, L(t, 10.9, 12)); typ($('#f3'), EX.diag, L(t, 12, 12.5)); typ($('#f4'), EX.synt, L(t, 12.5, 13.4));
+    pop($('#gold'), P(t, 13.6, 14.3));
+  } },
+
+// 3. PREREQUIS --------------------------------------------------------------
+{ d: 9.5,
+  caps: [[0, "Il vous faut un PC Windows avec Dr Santé, et un compte Heidi."], [3.2, "Et une souris avec une molette cliquable."], [5, "En option : une imprimante Brother, pour les étiquettes du carnet de santé."]],
+  html: `<div class="title"><small>Avant de commencer</small>Ce qu'il faut</div>
+    <div class="tile" id="p1" style="left:90px;top:330px"><svg width="150" height="130" viewBox="0 0 150 130"><rect x="10" y="10" width="130" height="85" rx="10" fill="#0F6E8C"/><rect x="20" y="20" width="110" height="65" rx="4" fill="#bfe6e2"/><rect x="55" y="100" width="40" height="12" fill="#5b6b7b"/><rect x="35" y="112" width="80" height="8" rx="4" fill="#5b6b7b"/></svg><div class="lbl">PC Windows</div><div class="sub2">avec Dr Santé</div></div>
+    <div class="tile" id="p2" style="left:540px;top:330px"><svg width="130" height="130" viewBox="0 0 130 130"><circle cx="65" cy="65" r="58" fill="#6C4CE0"/><rect x="50" y="25" width="30" height="55" rx="15" fill="#fff"/><path d="M38 65 a27 27 0 0 0 54 0" stroke="#fff" stroke-width="7" fill="none"/><rect x="61" y="92" width="8" height="16" fill="#fff"/></svg><div class="lbl">Compte Heidi</div><div class="sub2">dans le navigateur</div></div>
+    <div class="tile" id="p3" style="left:990px;top:330px"><div class="mouse on" id="ms" style="width:100px;height:150px;border-radius:52px;border-width:7px;margin:0"><i style="top:22px;width:18px;height:40px;margin-left:-9px"></i></div><div class="lbl">Souris à molette</div><div class="sub2">molette cliquable</div></div>
+    <div class="tile" id="p4" style="left:1440px;top:330px;border:3px dashed #b9c6d2"><svg width="150" height="130" viewBox="0 0 150 130"><rect x="20" y="40" width="110" height="60" rx="10" fill="#33475b"/><rect x="40" y="20" width="70" height="25" rx="4" fill="#9fb0c0"/><rect id="lab" x="50" y="95" width="50" height="30" fill="#fff" stroke="#9fb0c0" stroke-width="3"/></svg><div class="lbl">Imprimante Brother</div><div class="sub2">facultatif · enfants</div></div>`,
+  anim(t) {
+    pop($('#p1'), P(t, .3, 1)); pop($('#p2'), P(t, 1.4, 2.1)); pop($('#p3'), P(t, 3.2, 3.9)); pop($('#p4'), P(t, 5, 5.7));
+    $('#ms').classList.toggle('on', t > 4 && Math.sin(t * 8) > 0);
+  } },
+
+// 4. TELECHARGEMENT -----------------------------------------------------------
+{ d: 16,
+  caps: [[0, "Étape 1 : téléchargez le programme d'installation (lien envoyé avec cette vidéo)."], [3, "Puis double-cliquez sur le fichier téléchargé."],
+         [5.8, "Windows peut afficher cet avertissement : le fichier n'est simplement pas signé."], [8.4, "Cliquez sur « Informations complémentaires », puis « Exécuter quand même »."], [12.3, "L'installation démarre."]],
+  html: `<div class="title"><small>Installation · étape 1</small>Télécharger</div>
+    <div class="win" id="br" style="left:160px;top:210px;width:1600px;height:700px">
+      <div class="tb"><span style="background:#fff;border-radius:20px;padding:6px 22px;font-weight:400;flex:1;color:#555" class="mono">github.com/geoffroydg/drsante-outils/releases</span><span class="x">–✕</span></div>
+      <div style="padding:50px 70px">
+        <div style="font-size:40px;font-weight:700">Dr Santé outils · Installation</div>
+        <div style="font-size:24px;color:#666;margin:10px 0 40px">Fichiers</div>
+        <div style="font-size:30px;padding:22px 26px;border:2px solid #dde5ec;border-radius:12px;display:flex;align-items:center;gap:20px">
+          <span style="font-size:34px">📦</span><span id="lnk" style="color:#0969da;text-decoration:underline">DrSante-Installation.exe</span><span style="margin-left:auto;color:#888;font-size:24px">Installeur</span></div>
+      </div>
+      <div id="dl" class="menu" style="right:40px;top:70px;padding:18px 26px;display:flex;gap:16px;align-items:center;font-size:24px"><span style="font-size:34px">⬇</span><span id="dlf"><b>DrSante-Installation.exe</b><br><span style="color:#888">Terminé</span></span></div>
+    </div>
+    <div class="win" id="ss" style="left:460px;top:250px;width:1000px;height:560px;background:#0d5ea8;color:#fff;padding:54px 64px">
+      <div style="font-size:46px;font-weight:600">Windows a protégé votre ordinateur</div>
+      <div style="font-size:26px;margin-top:22px;opacity:.9;line-height:1.45">Microsoft Defender SmartScreen a empêché le démarrage d'une application non reconnue. L'exécution de cette application peut présenter un risque pour votre PC.</div>
+      <div id="info" style="font-size:28px;margin-top:26px;text-decoration:underline;display:inline-block">Informations complémentaires</div>
+      <div id="infod" style="font-size:24px;margin-top:16px;opacity:.85">Application : DrSante-Installation.exe<br>Éditeur : Éditeur inconnu</div>
+      <div style="position:absolute;right:60px;bottom:50px">
+        <span class="btn" id="run" style="background:transparent;color:#fff;border-color:#fff">Exécuter quand même</span>
+        <span class="btn" style="background:transparent;color:#fff;border-color:#fff;margin-left:14px">Ne pas exécuter</span></div>
+    </div>`,
+  cur: [[0, [1200, 1000]], [1.6, '#lnk'], [2.6, '#lnk'], [3.6, '#dlf'], [5.3, '#dlf'], [7.6, '#info'], [9.2, '#info'], [10.6, '#run'], [12, '#run'], [13.5, [1300, 1000]]],
+  clicks: [2.0, 4.3, 4.55, 8.6, 11.2],
+  anim(t) {
+    up($('#br'), P(t, 0, .7));
+    pop($('#dl'), P(t, 2.3, 2.9));
+    pop($('#ss'), P(t, 5.4, 6.1)); if (t > 11.5) $('#ss').style.opacity = 1 - P(t, 11.5, 12);
+    up($('#infod'), P(t, 8.7, 9.1), 10); up($('#run'), P(t, 8.8, 9.3), 10);
+    $('#info').style.outline = t > 7.6 && t < 8.7 ? '4px solid #E8892B' : 'none';
+    $('#run').style.outline = t > 10.4 && t < 11.4 ? '4px solid #E8892B' : 'none';
+  } },
+
+// 5. FENETRE D'INSTALLATION -------------------------------------------------
+{ d: 18.5,
+  caps: [[0, "Étape 2 : la fenêtre d'installation s'ouvre. Les réglages proposés conviennent."], [2.4, "Le dossier patient : un dossier nouveau ou vide, hors OneDrive."],
+         [5.6, "Attention : il est vidé automatiquement chaque soir. Jamais « Documents » ni le Bureau."], [9, "Gardez le lancement au démarrage, en mode administrateur, puis cliquez sur Installer."],
+         [12.4, "Windows demande l'autorisation une seule fois : Oui."], [14.6, "Tout s'installe automatiquement, AutoHotkey compris."]],
+  html: `<div class="title"><small>Installation · étape 2</small>Les réglages</div>
+    <div class="win" id="iw" style="left:160px;top:200px;width:900px;height:760px">
+      <div class="tb">Dr Santé outils : installation<span class="x">–✕</span></div>
+      <div style="padding:22px 34px;font-size:22px;color:#26343f">
+        <div style="font-weight:700;color:var(--petrole);font-size:26px">Dossiers</div>
+        <div style="margin-top:12px">Dossier d'installation des outils (scripts, prompt Heidi)</div>
+        <div class="field" style="margin-top:6px;color:#666">C:\\Users\\…\\AppData\\Local\\DrSanteOutils\\app</div>
+        <div style="margin-top:16px">Dossier patient (où Dr Santé extrait les documents)</div>
+        <div class="field" id="fp" style="margin-top:6px;color:#666">C:\\Users\\…\\Dossier patient</div>
+        <div style="font-weight:700;color:var(--petrole);font-size:26px;margin-top:26px">Options</div>
+        <div style="margin-top:12px">☐ Imprimante à étiquettes Brother (carnet de santé, enfants)</div>
+        <div style="margin-top:14px" id="c1">☑ Lancer les outils à l'ouverture de Windows (recommandé)</div>
+        <div style="margin-top:10px;padding-left:34px" id="c2">☑ En mode administrateur (recommandé)</div>
+        <div style="margin-top:14px">☑ Icône « Dr Santé outils » sur le bureau</div>
+        <div style="text-align:right;margin-top:30px"><span class="btn p" id="ins">Installer</span> <span class="btn">Annuler</span></div>
+      </div>
+    </div>
+    <div class="bubble" id="bw" style="left:1110px;top:330px;width:660px"><b style="color:#b15d0c">Dossier patient</b><br>• dossier <b>nouveau ou vide</b><br>• <b>hors</b> OneDrive / Dropbox<br>• <b>vidé chaque soir</b> : jamais Documents ni Bureau</div>
+    <div class="win" id="uac" style="left:1100px;top:300px;width:700px;height:420px">
+      <div class="tb" style="background:#1b3d6b;color:#fff">Contrôle de compte d'utilisateur</div>
+      <div style="padding:34px 40px;font-size:28px;line-height:1.4">Voulez-vous autoriser cette application à apporter des modifications à votre appareil ?<div style="font-size:24px;color:#666;margin-top:12px">Windows PowerShell</div>
+      <div style="text-align:right;margin-top:40px"><span class="btn p" id="oui">Oui</span> <span class="btn">Non</span></div></div>
+    </div>
+    <div class="card" id="pg" style="left:1100px;top:760px;width:700px;padding:28px 36px">
+      <div style="font-size:26px;font-weight:600" id="pgt">Installation…</div>
+      <div style="height:22px;background:#e3eaf0;border-radius:11px;margin-top:16px;overflow:hidden"><div id="pgb" style="height:100%;width:0;background:var(--vert)"></div></div>
+    </div>`,
+  cur: [[0, [1400, 1000]], [2.2, '#fp'], [8.6, '#fp'], [9.6, '#c1'], [10.4, '#c2'], [11.6, '#ins'], [12.6, '#ins'], [13.6, '#oui'], [15, '#oui'], [16, [1500, 1000]]],
+  clicks: [12.1, 14.1],
+  anim(t) {
+    up($('#iw'), P(t, 0, .7));
+    $('#fp').classList.toggle('focus', t > 2.3 && t < 8.8);
+    pop($('#bw'), P(t, 2.6, 3.3)); if (t > 8.8) $('#bw').style.opacity = 1 - P(t, 8.8, 9.2);
+    ['#c1', '#c2'].forEach((s, i) => $(s).style.background = t > 9.4 + i * .8 && t < 12 ? '#ffe9d2' : 'transparent');
+    pop($('#uac'), P(t, 12.4, 13)); if (t > 14.2) $('#uac').style.opacity = 1 - P(t, 14.2, 14.6);
+    up($('#pg'), P(t, 14.4, 14.9));
+    const g = L(t, 14.6, 17.6); $('#pgb').style.width = g * 100 + '%';
+    $('#pgt').textContent = g < .35 ? 'Téléchargement des outils…' : g < .75 ? 'Installation de AutoHotkey…' : g < 1 ? 'Raccourcis et démarrage…' : '✓ Installation terminée';
+  } },
+
+// 6. PROMPT HEIDI -------------------------------------------------------------
+{ d: 19,
+  caps: [[0, "Étape 3 : dans la fenêtre Dr Santé outils, cliquez sur « Copier le prompt Heidi »."],
+         [4.2, "Dans Heidi, créez un nouveau modèle et nommez-le, par exemple « Dr Santé »."],
+         [7.8, "Collez le prompt dans la partie « Structure » du modèle : Ctrl + V."], [10.6, "Enregistrez. En consultation, choisissez ce modèle."],
+         [13, "Pastille verte : tout est prêt. Orange : le prompt est à recoller."]],
+  html: `<div class="title"><small>Installation · étape 3</small>Le prompt Heidi</div>
+    <div class="win" id="ow" style="left:90px;top:220px;width:760px;height:560px">
+      <div class="tb">Dr Santé outils<span class="x">–✕</span></div>
+      <div style="padding:30px 36px">
+        <div style="font-size:28px;font-weight:700;color:var(--petrole)">Prompt Heidi</div>
+        <div style="font-size:28px;margin:22px 0 30px"><span class="dot" id="pst" style="background:#E8892B;width:30px;height:30px"></span><span id="pstt">À copier dans Heidi</span></div>
+        <span class="btn p" id="cp">Copier le prompt Heidi</span> <span class="btn">Afficher le prompt</span>
+        <div style="font-size:26px;font-weight:700;color:var(--petrole);margin-top:46px">Mises à jour</div><div style="font-size:24px;color:#555;margin-top:8px">✓ Outils à jour</div>
+        <div style="font-size:26px;font-weight:700;color:var(--petrole);margin-top:26px">Ce poste · Raccourcis</div>
+      </div>
+    </div>
+    <div class="toast" id="ct" style="left:150px;top:820px"><b>Dr Santé outils</b>Prompt copié : collez-le dans votre modèle Heidi.</div>
+    <div class="win" id="hw" style="left:900px;top:200px;width:960px;height:700px">
+      <div class="tb heidi">Heidi · Modèles<span class="x">–✕</span></div>
+      <div style="display:flex;height:648px">
+        <div style="width:250px;background:#f4f1fd;padding:24px 20px;font-size:22px;color:#444">
+          <div style="font-weight:700;margin-bottom:18px">Mes modèles</div>
+          <div style="padding:8px 0;color:#888">Consultation standard</div>
+          <div id="nm" style="padding:8px 0;font-weight:700;color:#6C4CE0">Dr Santé</div>
+          <span class="btn h" id="new" style="font-size:20px;padding:10px 16px;margin-top:18px">+ Nouveau modèle</span>
+        </div>
+        <div id="frm" style="flex:1;padding:24px 30px">
+          <div class="lab" style="color:#6C4CE0">Nom du modèle</div><div class="field" id="nom"></div>
+          <div class="lab" style="color:#6C4CE0">Structure</div>
+          <div class="field mono" id="ed" style="height:330px;font-size:18px;white-space:pre-wrap;overflow:hidden"></div>
+          <div style="text-align:right;margin-top:18px"><span id="okk" style="color:var(--vert);font-size:24px;font-weight:700;margin-right:20px">✓ Enregistré</span><span class="btn h" id="sv">Enregistrer</span></div>
+        </div>
+      </div>
+    </div>`,
+  cur: [[0, [900, 1000]], [1.4, '#cp'], [2.4, '#cp'], [4.6, '#new'], [5.6, '#new'], [6.2, '#nom'], [7.4, '#nom'], [8.2, '#ed'], [10.4, '#ed'], [11.2, '#sv'], [12.2, '#sv'], [13, '#pst'], [17, '#pst']],
+  clicks: [1.9, 5.2, 6.4, 8.4, 11.6],
+  hud: [[8.7, 9.9, ['Ctrl', 'V']]],
+  anim(t) {
+    up($('#ow'), P(t, 0, .7)); up($('#ct'), P(t, 2.1, 2.5) - P(t, 4.2, 4.6)); slide($('#hw'), P(t, 3.9, 4.6), 200);
+    up($('#frm'), P(t, 5.3, 5.8), 20); up($('#nm'), P(t, 11.6, 12), 10);
+    typ($('#nom'), 'Dr Santé', L(t, 6.6, 7.4));
+    $('#nom').classList.toggle('focus', t > 6.4 && t < 8.3); $('#ed').classList.toggle('focus', t > 8.4 && t < 11.4);
+    const neuf = "RÈGLE : ne jamais inventer.\nRien d'ajouté qui n'a pas été dit en consultation.\n\n[DRSANTE]\n[ANAMNESE]\n[EXAMEN]\n[DIAGNOSTIC]\n[SYNTHESE]\n[TAILLE] [POIDS] [PAS] [PAD] [FC] …\n[FIN_DRSANTE]\n[COURRIER] … [KINE] … [CERTIFICAT] …";
+    typ($('#ed'), neuf, L(t, 9.4, 10.3));
+    vis($('#okk'), t > 11.8);
+    const g = t > 13.3; $('#pst').style.background = g ? '#16A89E' : '#E8892B'; $('#pstt').textContent = g ? 'À jour' : 'À copier dans Heidi';
+    pop($('#pst'), g ? P(t, 13.3, 13.9) : 1);
+  } },
+
+// 7. CONSULTATION ------------------------------------------------------------
+{ d: 25,
+  caps: [[0, "En consultation, lancez Heidi avec ce modèle, comme d'habitude."], [4.6, "À la fin, copiez la note complète de Heidi."],
+         [8.2, "Dans Dr Santé, ouvrez la consultation et cliquez dans le champ Anamnèse."], [10.4, "Ctrl + clic molette : tout se remplit. Ne touchez à rien pendant le collage."],
+         [17, "Les constantes aussi."], [19.6, "Enfant : Alt + clic molette. L'étiquette du carnet s'imprime si l'imprimante est installée."]],
+  html: `<div class="title"><small>Au quotidien</small>En consultation</div>
+    <div class="win" id="hh" style="left:500px;top:220px;width:920px;height:620px">
+      <div class="tb heidi">Heidi<span class="x">–✕</span></div>
+      <div style="padding:26px 34px">
+        <div style="display:flex;align-items:center;gap:18px"><span class="dot" id="rd" style="background:#e0453a;width:30px;height:30px"></span><b style="font-size:26px" id="rt"></b><span class="btn h" id="cpy" style="margin-left:auto">Copier</span></div>
+        <div class="wave" id="wv2" data-n="60" style="margin:18px 0"></div>
+        <div id="nt" style="font-size:22px;line-height:1.55"></div>
+      </div>
+    </div>
+    <div class="toast" id="ct2" style="left:560px;top:860px"><b>Heidi</b>Note copiée</div>
+    <div class="win" id="dw" style="left:90px;top:190px;width:1500px;height:480px">
+      <div class="tb ds">Dr Santé · Consultation du jour · PATIENT Exemple<span class="x">–✕</span></div>
+      <div style="padding:6px 34px;display:grid;grid-template-columns:1fr 1fr;column-gap:30px">
+        <div><div class="lab">Anamnèse</div><div class="field" id="g1" style="height:110px"></div></div>
+        <div><div class="lab">Examen</div><div class="field" id="g2" style="height:110px"></div></div>
+        <div><div class="lab">Diagnostic</div><div class="field" id="g3" style="height:80px"></div></div>
+        <div><div class="lab">Synthèse</div><div class="field" id="g4" style="height:80px"></div></div>
+      </div>
+      <div style="padding:10px 34px;display:flex;gap:14px">
+        ${['Taille', 'Poids', 'SpO2', 'PAS', 'PAD', 'FC', 'T°'].map((l, i) => `<div style="flex:1"><div class="lab">${l}</div><div class="field k" id="k${i}" style="text-align:center"></div></div>`).join('')}
+      </div>
+    </div>
+    <div class="bubble" id="hands" style="left:520px;top:720px;width:560px;text-align:center"><b>Mains hors du clavier</b><br>pendant le collage</div>
+    <div class="card" id="lb" style="left:1100px;top:700px;width:560px;padding:24px 30px">
+      <div style="font-size:24px;font-weight:700;color:var(--petrole);margin-bottom:12px">Étiquette carnet de santé</div>
+      <div style="height:140px;overflow:hidden;position:relative;background:#33475b;border-radius:12px">
+        <div id="lbl" style="position:absolute;left:30px;right:30px;top:0;height:120px;background:#fff;border-radius:4px;font-size:22px;padding:16px 20px;line-height:1.5" class="mono">05/12/2026 / 4 ans<br>T 104 cm · P 16 kg</div></div>
+      <div style="font-size:18px;color:#889;margin-top:8px">Exemple fictif</div>
+    </div>`,
+  cur: [[0, [1500, 1000]], [5.4, '#cpy'], [7, '#cpy'], [8.4, [1100, 900]], [9.4, ['#g1', -150, 0]], [17, ['#g1', -150, 0]], [19.6, ['#g1', -150, 0]], [21, ['#g1', -150, 0]]],
+  clicks: [6.3, 9.8, 10.9, 20.3],
+  hud: [[10.4, 11.6, ['Ctrl'], true], [19.8, 21, ['Alt'], true]],
+  anim(t) {
+    up($('#hh'), P(t, 0, .7)); if (t > 7.6) $('#hh').style.opacity = 1 - P(t, 7.6, 8);
+    up($('#ct2'), P(t, 6.4, 6.8) - P(t, 7.6, 8));
+    waveform($('#wv2'), t, t < 4.5);
+    $('#rd').style.opacity = t < 4.5 ? (Math.sin(t * 6) > 0 ? 1 : .35) : .2;
+    $('#rt').textContent = t < 4.5 ? 'Enregistrement… 0' + Math.floor(3 + t * 2) + ':' + String(Math.floor(t * 37) % 60).padStart(2, '0') : 'Synthèse prête';
+    typ($('#nt'), "ANAMNÈSE : " + EX.anam + "\nEXAMEN : " + EX.exam + "\nDIAGNOSTIC : " + EX.diag, L(t, 4.6, 6));
+    $('#nt').style.whiteSpace = 'pre-wrap';
+    up($('#dw'), P(t, 7.8, 8.4));
+    $('#g1').classList.toggle('focus', t > 9.8 && t < 11.8);
+    typ($('#g1'), EX.anam, L(t, 11.8, 13.2)); typ($('#g2'), EX.exam, L(t, 13.2, 14.5)); typ($('#g3'), EX.diag, L(t, 14.5, 15.1)); typ($('#g4'), EX.synt, L(t, 15.1, 16.5));
+    EX.cst.forEach((v, i) => typ($('#k' + i), v, L(t, 16.6 + i * .3, 16.9 + i * .3)));
+    pop($('#hands'), P(t, 11.6, 12.2) - P(t, 18.6, 19));
+    up($('#lb'), P(t, 20.4, 21)); $('#lbl').style.transform = `translateY(${(1 - P(t, 21.2, 23)) * -130}px)`;
+  } },
+
+// 8. DOCUMENTS ---------------------------------------------------------------
+{ d: 20.5,
+  caps: [[0, "Courriers et certificats : un seul raccourci."], [1.3, "Ouvrez un document vide dans Dr Santé et cliquez dedans."],
+         [2.6, "Maj + clic molette : un menu liste tous les documents préparés par Heidi."], [5.6, "Un clic, et le document est collé."],
+         [10, "Document suivant : nouveau document, même geste."], [12.9, "Ceux déjà collés sont cochés. Un document Dr Santé par document."]],
+  html: `<div class="title"><small>Au quotidien</small>Courriers et certificats</div>
+    <div class="win" id="doc" style="left:300px;top:210px;width:1100px;height:760px">
+      <div class="tb ds"><span id="dtt">Dr Santé · Nouveau document</span><span class="x">–✕</span></div>
+      <div style="padding:50px 80px;font-size:26px;line-height:1.6;text-align:justify;font-family:'Liberation Serif',serif;height:640px" id="pg2"></div>
+    </div>
+    <div class="menu" id="mn">
+      <div id="m0"><span class="ck"></span>Courrier · Rhumatologue</div>
+      <div id="m1"><span class="ck"></span>Certificat · non-contre-indication sport</div>
+      <div id="m2"><span class="ck"></span>Imagerie · radiographie du genou</div>
+      <div id="m3"><span class="ck"></span>Kiné — Rééducation du genou droit</div>
+      <div style="font-size:17px;color:#889;padding:6px 28px 2px">Exemple fictif</div>
+    </div>`,
+  cur: [[0, [1300, 1000]], [1.2, ['#pg2', 0, -150]], [3.6, ['#pg2', 0, -150]], [5.2, '#m1'], [6.4, '#m1'], [8, [1500, 900]], [10.4, ['#pg2', 0, -150]], [12.4, ['#pg2', 0, -150]], [14, '#m0'], [15, '#m0'], [16.5, [1500, 900]]],
+  clicks: [1.6, 2.9, 5.9, 10.9, 11.6, 14.4],
+  hud: [[2.5, 3.6, ['Maj'], true], [11.3, 12.4, ['Maj'], true]],
+  anim(t) {
+    up($('#doc'), P(t, 0, .6));
+    const second = t > 10;
+    const mopen = (t > 3.3 && t < 6) || (t > 12 && t < 14.5);
+    const m = $('#mn'); const r = $('#pg2').getBoundingClientRect();
+    m.style.left = (r.left + r.width / 2) + 'px'; m.style.top = (r.top + r.height / 2 - 150 + 20) + 'px';
+    m.style.display = mopen ? 'block' : 'none'; if (mopen) pop(m, P(t, second ? 12 : 3.3, second ? 12.4 : 3.7));
+    $('#m1').classList.toggle('sel', t > 5 && t < 6); $('#m0').classList.toggle('sel', t > 13.8 && t < 14.5);
+    $('#m1 .ck').textContent = second ? '✓' : '';
+    $('#dtt').textContent = second ? (t > 14.5 ? 'Dr Santé · Courrier' : 'Dr Santé · Nouveau document') : (t > 6 ? 'Dr Santé · Certificat' : 'Dr Santé · Nouveau document');
+    if (!second) typ($('#pg2'), EX.certif, L(t, 6.1, 8.4));
+    else typ($('#pg2'), EX.courrier, L(t, 14.6, 17.6));
+    if (t > 9.2 && t < 10.4) $('#doc').style.opacity = 1 - P(t, 9.2, 9.7) + P(t, 9.8, 10.3);
+  } },
+
+// 9. ORDONNANCES / EXAMENS COMPLEMENTAIRES -----------------------------------
+// Le script colle : Sous-catégorie, Tab, Titre, 5 x Tab, texte de l'ordonnance
+// (CollerDocument dans scripts/DrSante.ahk) : le curseur DOIT être dans Sous-catégorie.
+{ d: 24,
+  caps: [[0, "Ordonnances et examens complémentaires : imagerie, kiné, soins infirmiers…"], [3.4, "Ouvrez un nouvel examen complémentaire et cliquez dans le champ « Sous-catégorie »."],
+         [7.4, "Indispensable : sans cela, le collage se fait au mauvais endroit."], [11, "Maj + clic molette, puis choisissez l'ordonnance."],
+         [14.4, "Sous-catégorie, titre et texte de l'ordonnance se remplissent tout seuls."], [19.6, "Une ordonnance par examen complémentaire : pour la suivante, même geste."]],
+  html: `<div class="title"><small>Au quotidien</small>Ordonnances et examens complémentaires</div>
+    <div class="win" id="ec" style="left:200px;top:210px;width:1150px;height:760px">
+      <div class="tb ds">Dr Santé · Nouvel examen complémentaire<span class="x">–✕</span></div>
+      <div style="padding:16px 40px">
+        <div style="display:flex;gap:30px">
+          <div style="flex:1"><div class="lab">Sous-catégorie</div><div class="field" id="sc"></div></div>
+          <div style="flex:1.6"><div class="lab">Titre</div><div class="field" id="ti"></div></div>
+        </div>
+        <div style="display:flex;gap:30px;margin-top:4px;font-size:20px;color:#667">
+          <div style="flex:1"><div class="lab">Date</div><div class="field" style="color:#667">07/12/2026</div></div>
+          <div style="flex:1;padding-top:44px">☐ En rapport avec une ALD</div>
+        </div>
+        <div class="lab">Texte de l'ordonnance</div>
+        <div class="field" id="tx" style="height:330px;white-space:pre-wrap;font-family:'Liberation Serif',serif;font-size:24px"></div>
+      </div>
+    </div>
+    <div class="bubble" id="att" style="left:1380px;top:250px;width:470px"><b style="color:#b15d0c">⚠ Avant le raccourci</b><br>curseur dans<br><b>« Sous-catégorie »</b><br><span style="font-size:22px;color:#6b4a26">sinon titre et texte se décalent</span></div>
+    <div class="menu" id="mn2">
+      <div id="n0"><span class="ck"></span>Imagerie — Radiographie du genou droit</div>
+      <div id="n1"><span class="ck"></span>Kiné — Rééducation du genou droit</div>
+      <div style="font-size:17px;color:#889;padding:6px 28px 2px">Exemple fictif</div>
+    </div>
+    <div class="abs" id="pills2" style="left:1380px;top:640px;width:480px">
+      ${['Imagerie', 'Kiné', 'Infirmier', 'Orthophonie', 'Orthoptie', 'Podologie', 'Matériel', 'APA'].map(x => `<span class="pq" style="display:inline-block;background:#e3f4f2;color:#0c6f67;font-weight:700;padding:10px 20px;border-radius:30px;font-size:24px;margin:0 10px 12px 0">${x}</span>`).join('')}
+    </div>`,
+  cur: [[0, [1300, 1050]], [3.8, '#sc'], [11.9, '#sc'], [12.8, '#n0'], [13.8, '#n0'], [15, [1500, 950]]],
+  clicks: [4.4, 11.6, 13.9],
+  hud: [[11, 12.2, ['Maj'], true]],
+  anim(t) {
+    up($('#ec'), P(t, 0, .6));
+    pop($('#att'), P(t, 7.4, 8) - P(t, 18.8, 19.2));
+    const m = $('#mn2'), r = $('#sc').getBoundingClientRect();
+    m.style.left = (r.left + r.width / 2) + 'px'; m.style.top = (r.top + r.height / 2 + 20) + 'px';
+    m.style.display = t > 11.8 && t < 14.2 ? 'block' : 'none'; pop(m, P(t, 11.8, 12.2));
+    $('#n0').classList.toggle('sel', t > 12.7 && t < 14.2);
+    typ($('#sc'), 'Radiographie', L(t, 14.4, 14.9));
+    typ($('#ti'), 'Radiographie du genou droit', L(t, 15.1, 15.8));
+    typ($('#tx'), "A faire pratiquer en cabinet de radiologie.\nChère Consœur, Cher Confrère,\nMerci de pratiquer :\n- Radiographie du genou droit, face et profil, en charge\nContexte clinique : gonalgie droite mécanique depuis 10 jours.", L(t, 16, 18.8));
+    $('#sc').classList.toggle('focus', t > 4.4 && t < 15);
+    $('#ti').classList.toggle('focus', t >= 15 && t < 15.9); $('#tx').classList.toggle('focus', t >= 15.9 && t < 19);
+    $$('.pq').forEach((e, i) => pop(e, P(t, 19.8 + i * .12, 20.2 + i * .12)));
+  } },
+
+// 10. FIN DE CONSULTATION -----------------------------------------------------
+{ d: 13.5,
+  caps: [[0, "Les documents extraits par Dr Santé sont rangés automatiquement dans le dossier patient."], [5.8, "En fin de consultation : Ctrl + Alt + V."],
+         [7.6, "Dossier patient et presse-papiers sont vidés : rien ne passe au patient suivant."], [10.6, "Filet de sécurité : un nettoyage a aussi lieu chaque soir."]],
+  html: `<div class="title"><small>Au quotidien</small>Fin de consultation</div>
+    <div class="win" id="fw" style="left:150px;top:220px;width:1050px;height:640px">
+      <div class="tb">📁 Dossier patient<span class="x">–✕</span></div>
+      <div style="position:relative;height:580px" id="fz">
+        <div class="file" id="sub" style="left:780px;top:60px"><div style="width:110px;height:84px;margin:0 auto 8px;background:#f3c55a;border-radius:6px"></div>VSM</div>
+        ${[0, 1, 2, 3, 4].map(i => `<div class="file fi" id="fi${i}" style="left:${50 + i * 140}px;top:60px"><div class="ic"></div>document_${i + 1}.pdf</div>`).join('')}
+      </div>
+    </div>
+    <div class="card" id="clip" style="left:1300px;top:240px;width:470px;text-align:center">
+      <svg width="120" height="150" viewBox="0 0 120 150"><rect x="10" y="20" width="100" height="125" rx="10" fill="#fff" stroke="#33475b" stroke-width="6"/><rect x="38" y="8" width="44" height="26" rx="6" fill="#33475b"/>
+        <g id="cl"><rect x="28" y="55" width="64" height="8" rx="4" fill="#9fb0c0"/><rect x="28" y="75" width="64" height="8" rx="4" fill="#9fb0c0"/><rect x="28" y="95" width="44" height="8" rx="4" fill="#9fb0c0"/></g></svg>
+      <h3 style="margin-top:12px">Presse-papiers</h3><p id="clt">Synthèse Heidi</p>
+    </div>
+    <div class="good" id="nx" style="left:1300px;top:640px;width:470px;text-align:center">✓ Prêt pour le patient suivant</div>
+    <div class="card" id="moon" style="left:150px;top:880px;width:1050px;padding:20px 34px;display:flex;align-items:center;gap:24px">
+      <svg width="60" height="60" viewBox="0 0 60 60"><path d="M40 6 A26 26 0 1 0 54 40 A20 20 0 1 1 40 6 Z" fill="#0E3A6B"/></svg><p><b>Chaque soir</b> : nettoyage automatique du dossier patient</p></div>`,
+  hud: [[5.8, 7.2, ['Ctrl', 'Alt', 'V']]],
+  anim(t) {
+    up($('#fw'), P(t, 0, .6)); up($('#clip'), P(t, .4, 1));
+    [0, 1, 2].forEach(i => { const e = $('#fi' + i); const p = P(t, .8 + i * .5, 1.4 + i * .5); e.style.opacity = p; e.style.transform = `translate(${(1 - p) * -300}px, ${(1 - p) * 200}px)`; });
+    pop($('#sub'), P(t, 2.2, 2.7));
+    [3, 4].forEach((i, k) => { const e = $('#fi' + i); const a = P(t, 2.6 + k * .3, 3), b = P(t, 3.4 + k * .4, 4.4 + k * .4);
+      e.style.opacity = a; e.style.left = (780 + (50 + i * 140 - 780) * b) + 'px'; e.style.top = (220 - 160 * b) + 'px'; });
+    $('#sub').style.opacity = t > 4.8 ? 1 - P(t, 4.8, 5.3) : $('#sub').style.opacity;
+    $$('.fi').forEach((e, i) => { if (t > 7.3) { const p = P(t, 7.3 + i * .12, 7.8 + i * .12); e.style.opacity = 1 - p; e.style.transform = `scale(${1 - p * .7}) translateY(${p * 80}px)`; } });
+    $('#cl').style.opacity = 1 - P(t, 7.8, 8.4); $('#clt').textContent = t > 8.2 ? 'Vide' : 'Synthèse Heidi';
+    pop($('#nx'), P(t, 8.6, 9.2)); up($('#moon'), P(t, 10.6, 11.2));
+  } },
+
+// 11. RECAPITULATIF ---------------------------------------------------------
+{ d: 12,
+  caps: [[0, "Récapitulatif des raccourcis, à utiliser dans Dr Santé."], [6.6, "Vous pouvez les changer dans Dr Santé outils : « Modifier les raccourcis »."]],
+  html: `<div class="title"><small>À retenir</small>Les raccourcis</div>
+    ${[['Ctrl', 1, 'Consultation <b>adulte</b>'], ['Alt', 1, 'Consultation <b>enfant</b> (+ étiquette)'], ['Maj', 1, 'Menu de <b>tous les documents</b>'], ['Ctrl+Alt+V', 0, 'Vider le dossier patient']]
+      .map(([k, m, d], i) => `<div class="row" id="r${i}" style="top:${220 + i * 160}px"><div class="g">${k.split('+').map(x => `<span class="key">${x}</span>`).join('<span style="font-size:36px;color:#5b6b7b">+</span>')}${m ? '<span style="font-size:36px;color:#5b6b7b"> + </span><span class="mouse on"><i></i></span>' : ''}</div><div>${d}</div></div>`).join('')}
+    <div class="abs" id="mr" style="left:720px;top:880px"><span class="btn" id="mrb" style="font-size:30px">Modifier les raccourcis</span></div>`,
+  cur: [[0, [1600, 1150]], [6.8, [1600, 1150]], [7.8, '#mrb'], [9.5, '#mrb']],
+  clicks: [8.3],
+  anim(t) {
+    [0, 1, 2, 3].forEach(i => slide($('#r' + i), P(t, .4 + i * .9, 1.1 + i * .9), -150));
+    pop($('#mr'), P(t, 6.6, 7.2));
+  } },
+
+// 12. MISES A JOUR ET SECURITE ----------------------------------------------
+{ d: 15,
+  caps: [[0, "Les mises à jour s'installent seules, à l'ouverture de Windows."], [4.2, "Si le prompt Heidi a changé, vous êtes prévenu : recollez-le dans la partie « Structure » de votre modèle."],
+         [8.8, "Sécurité : collage uniquement dans Dr Santé, aucune donnée patient envoyée par l'outil."], [12, "Conseil : désactivez l'historique du presse-papiers de Windows."]],
+  html: `<div class="title"><small>Sans rien faire</small>Mises à jour et sécurité</div>
+    <div class="toast" id="u1" style="left:1290px;top:230px;width:540px"><b>Dr Santé outils</b>Nouvelle version installée ✓</div>
+    <div class="toast" id="u2" style="left:1290px;top:380px;width:540px"><b>Dr Santé outils</b>Le prompt Heidi a changé.<div style="margin-top:12px"><span class="btn p" style="font-size:20px;padding:8px 18px">Ouvrir Dr Santé outils</span></div></div>
+    <div class="card" id="pz" style="left:1290px;top:600px;width:540px"><p style="font-size:30px"><span class="dot" id="pd" style="width:30px;height:30px"></span><span id="pdt"></span></p></div>
+    <div class="abs" id="sh" style="left:120px;top:240px">
+      <svg width="300" height="360" viewBox="0 0 300 360"><path id="shp" d="M150 10 L280 60 V170 C280 260 220 320 150 350 C80 320 20 260 20 170 V60 Z" fill="#0F6E8C"/>
+      <rect x="105" y="160" width="90" height="80" rx="12" fill="#fff"/><path d="M120 160 V130 a30 30 0 0 1 60 0 V160" stroke="#fff" stroke-width="14" fill="none"/></svg></div>
+    <div class="abs" style="left:480px;top:280px;width:760px;font-size:34px;line-height:1.4">
+      <div id="s1" style="margin-bottom:34px">✓ Collage <b>uniquement</b> dans la fenêtre Dr Santé</div>
+      <div id="s2" style="margin-bottom:34px">✓ <b>Aucune donnée patient</b> envoyée par l'outil</div>
+      <div id="s3" class="bubble" style="position:relative;font-size:30px">Conseil : désactiver l'historique du presse-papiers<br><b>Paramètres → Système → Presse-papiers</b></div>
+    </div>`,
+  anim(t) {
+    slide($('#u1'), P(t, .6, 1.2), 600); slide($('#u2'), P(t, 4.2, 4.8), 600); up($('#pz'), P(t, 5.6, 6.2));
+    const g = t > 7.4; $('#pd').style.background = g ? '#16A89E' : '#E8892B'; $('#pdt').textContent = g ? 'Prompt Heidi à jour' : 'Prompt à recopier';
+    pop($('#sh'), P(t, 8.6, 9.3)); up($('#s1'), P(t, 9, 9.6)); up($('#s2'), P(t, 10, 10.6)); up($('#s3'), P(t, 12, 12.6));
+  } },
+
+// 13. VERSION PORTABLE --------------------------------------------------------
+{ d: 14,
+  caps: [[0, "Médecins remplaçants : une version clé USB, sans rien installer."], [2.6, "Décompressez DrSante-Portable.zip sur la clé, puis double-cliquez sur DrSante.exe."],
+         [6.6, "Une icône apparaît près de l'horloge : clic droit pour copier le prompt Heidi, ou quitter."], [11.2, "Les raccourcis sont les mêmes."]],
+  html: `<div class="title"><small>Remplaçants</small>La version clé USB</div>
+    <div class="abs" id="usb" style="left:120px;top:420px"><svg width="300" height="120" viewBox="0 0 300 120"><rect x="0" y="10" width="210" height="100" rx="18" fill="#0F6E8C"/><rect x="210" y="30" width="80" height="60" rx="4" fill="#b9c6d2"/><rect x="235" y="45" width="15" height="12" fill="#5b6b7b"/><rect x="260" y="45" width="15" height="12" fill="#5b6b7b"/><text x="40" y="72" fill="#fff" font-size="30" font-weight="700" font-family="Inter">USB</text></svg></div>
+    <div class="win" id="ex" style="left:480px;top:220px;width:900px;height:520px">
+      <div class="tb">📁 Clé USB › DrSanteOutils<span class="x">–✕</span></div>
+      <div style="position:relative;height:460px">
+        <div class="file" style="left:60px;top:50px"><div style="width:110px;height:84px;margin:0 auto 8px;background:#f3c55a;border-radius:6px"></div>app</div>
+        <div class="file" style="left:220px;top:50px"><div style="width:110px;height:84px;margin:0 auto 8px;background:#f3c55a;border-radius:6px"></div>reglages</div>
+        <div class="file" id="exe" style="left:380px;top:50px;width:140px">${LOGO(96)}<div style="margin-top:8px">DrSante.exe</div></div>
+      </div>
+    </div>
+    <div class="abs" id="bar" style="left:0;right:0;top:840px;height:70px;background:#1d2b38"></div>
+    <div class="abs" id="tray" style="left:1700px;top:852px">${LOGO(46)}</div>
+    <div class="abs" style="left:1780px;top:858px;color:#fff;font-size:22px;line-height:1.2;text-align:center">08:30<br><span style="font-size:16px">lundi</span></div>
+    <div class="menu" id="tm" style="left:1380px;top:580px;width:420px">
+      <div id="tm0">Copier le prompt Heidi</div><div>Réglages et mises à jour</div><div>Quitter Dr Santé outils</div></div>`,
+  cur: [[0, [1400, 1000]], [3.4, '#exe'], [4.8, '#exe'], [7.4, '#tray'], [8.6, '#tray'], [9.6, '#tm0'], [12, '#tm0']],
+  clicks: [4.1, 4.35, 8.1, 10],
+  anim(t) {
+    $('#usb').style.transform = `translateX(${P(t, .4, 2) * 220}px)`; $('#usb').style.opacity = P(t, 0, .4);
+    up($('#ex'), P(t, 2.2, 2.8)); pop($('#tray'), P(t, 5.4, 6));
+    if (t > 5) $('#ex').style.opacity = 1 - P(t, 5, 5.5);
+    pop($('#tm'), P(t, 8.2, 8.6)); $('#tm').style.display = t > 8.2 && t < 10.3 ? 'block' : 'none';
+    $('#tm0').classList.toggle('sel', t > 9.4);
+  } },
+
+// 14. EN CAS DE SOUCI --------------------------------------------------------
+{ d: 13,
+  caps: [[0, "« Synthèse Heidi non valide » : recopiez la note complète de Heidi."],
+         [4.6, "« Collage interrompu » : revenez dans Dr Santé et relancez le raccourci."], [9.2, "Et toujours : relisez avant de valider."]],
+  html: `<div class="title"><small>Dépannage</small>En cas de souci</div>
+    ${[['Import annulé', "Le presse-papiers ne contient pas une synthèse Heidi valide.", "Recopier la <b>note complète</b> de Heidi, puis recommencer."],
+       ['Collage interrompu', "Dr Santé n'est plus au premier plan.", "Revenir dans Dr Santé, relancer le raccourci."]].map(([a, b, c], i) => `
+      <div class="win" id="e${i}" style="left:120px;top:${230 + i * 300}px;width:760px;height:240px"><div class="tb">⚠ ${a}</div><div style="padding:28px 34px;font-size:26px">${b}<div style="text-align:right;margin-top:20px"><span class="btn">OK</span></div></div></div>
+      <div class="abs" id="a${i}" style="left:920px;top:${320 + i * 300}px">${ARROW('#16A89E')}</div>
+      <div class="card ok" id="o${i}" style="left:1100px;top:${250 + i * 300}px;width:700px;border-left:10px solid var(--vert)"><p style="font-size:30px">${c}</p></div>`).join('')}
+    <div class="good" id="rl" style="left:560px;top:840px;width:800px;text-align:center">Toujours relire avant de valider.</div>`,
+  anim(t) {
+    [0, 1].forEach(i => { const a = i * 4.6; pop($('#e' + i), P(t, a + .2, a + .8)); slide($('#a' + i), P(t, a + 1.6, a + 2.1), -40); slide($('#o' + i), P(t, a + 1.9, a + 2.5), 100); });
+    pop($('#rl'), P(t, 9.2, 9.8));
+  } },
+
+// 15. FIN --------------------------------------------------------------------
+{ d: 7, dark: true,
+  caps: [[.6, "Merci ! Une question, une suggestion : n'hésitez pas à me contacter."]],
+  html: `<div class="abs" style="left:0;right:0;top:230px;text-align:center">
+      <div id="fl" style="display:inline-block">${LOGO(220)}</div>
+      <div id="f1" style="font-size:110px;font-weight:800;color:#fff;margin-top:20px">Merci !</div>
+      <div id="f2" style="font-size:44px;color:#e4f5f3;margin-top:14px">Dr Geoffroy Dagher · médecin généraliste, Reims</div></div>`,
+  anim(t) { pop($('#fl'), P(t, 0, .8)); up($('#f1'), P(t, .5, 1.2)); up($('#f2'), P(t, 1, 1.7)); } },
+];
+
+// Texte DIT par la voix off (plus parlé et plus vivant que les sous-titres).
+// Clé : s<scène>_<n° du sous-titre>. Absent : le sous-titre est lu tel quel (aDire).
+const VOIX = {
+  s01_0: "Bienvenue ! Voici Docteur Santé outils : de la dictée Heidi, directement dans votre dossier Docteur Santé.",
+  s01_1: "Je suis le docteur Geoffroy Daguerre. En quelques minutes, je vous montre comment l'installer, et surtout, comment l'utiliser !",
+  s02_0: "Le principe est simple. Pendant la consultation, Heidi vous écoute, et transcrit tout.",
+  s02_1: "À la fin, elle rédige une synthèse bien structurée, grâce à notre prompt commun.",
+  s02_2: "Et là, un simple raccourci souris, et tout se colle au bon endroit dans Docteur Santé !",
+  s02_3: "Règle d'or : rien n'est inventé. Seul ce qui a été dit en consultation est repris.",
+  s03_0: "Côté matériel ? Un PC Windows avec Docteur Santé, et un compte Heidi.",
+  s03_1: "Une souris, avec une molette qu'on peut cliquer.",
+  s03_2: "Et si vous voyez des enfants : une imprimante Brother, pour les étiquettes du carnet de santé. C'est facultatif.",
+  s04_0: "On commence ! Première étape : téléchargez le programme d'installation. Le lien est envoyé avec cette vidéo.",
+  s04_1: "Ensuite, double-cliquez sur le fichier.",
+  s04_2: "Pas de panique si Windows affiche cet écran bleu : le fichier n'est simplement pas signé.",
+  s04_3: "Cliquez sur Informations complémentaires, puis sur Exécuter quand même.",
+  s04_4: "Et l'installation démarre.",
+  s05_0: "La fenêtre d'installation s'ouvre. Bonne nouvelle : les réglages proposés conviennent presque toujours.",
+  s05_1: "Un seul point d'attention : le dossier patient. Choisissez un dossier neuf, ou vide, et en dehors de OneDrive.",
+  s05_2: "Pourquoi ? Parce qu'il est vidé automatiquement, chaque soir. Donc jamais Documents, ni le Bureau !",
+  s05_3: "Laissez cochés le lancement au démarrage, et le mode administrateur. Puis cliquez sur Installer.",
+  s05_4: "Windows demande l'autorisation, une seule fois : répondez Oui.",
+  s05_5: "Et voilà : tout s'installe tout seul, AutoHotkey compris.",
+  s06_0: "Troisième étape : le prompt Heidi. Dans la fenêtre Docteur Santé outils, cliquez sur Copier le prompt Heidi.",
+  s06_1: "Puis, dans Heidi, créez un nouveau modèle. Appelez-le, par exemple, Docteur Santé.",
+  s06_2: "Collez le prompt dans la partie Structure du modèle : Contrôle V.",
+  s06_3: "Enregistrez ! En consultation, il suffira de choisir ce modèle.",
+  s06_4: "Pastille verte ? Tout est prêt. Orange ? Le prompt a changé : il faut le recoller.",
+  s07_0: "Passons à la pratique ! En consultation, lancez Heidi avec ce modèle, comme d'habitude.",
+  s07_1: "À la fin, copiez la note complète de Heidi.",
+  s07_2: "Dans Docteur Santé, ouvrez la consultation, et cliquez dans le champ Anamnèse.",
+  s07_3: "Et maintenant : Contrôle, plus clic molette, Regardez : tout se remplit tout seul ! Pendant le collage, on ne touche à rien.",
+  s07_4: "Même les constantes !",
+  s07_5: "Pour un enfant, c'est Alt, plus clic molette. Et si vous avez l'imprimante, l'étiquette du carnet sort directement.",
+  s08_0: "Les courriers et les certificats ? Un seul raccourci pour tout.",
+  s08_1: "Ouvrez un document vide dans Docteur Santé, et cliquez dedans.",
+  s08_2: "Puis : Majuscule, plus clic molette. Un menu affiche tous les documents préparés par Heidi.",
+  s08_3: "Un clic, et c'est collé !",
+  s08_4: "Pour le document suivant : nouveau document, même geste.",
+  s08_5: "Ceux déjà collés sont cochés. Pratique, pour ne rien oublier !",
+  s09_0: "Pour les ordonnances et les examens complémentaires, imagerie, kiné, soins infirmiers, le geste est le même, avec une précaution.",
+  s09_1: "Ouvrez un nouvel examen complémentaire, et cliquez d'abord dans le champ Sous-catégorie.",
+  s09_2: "C'est indispensable : si le curseur n'est pas dans Sous-catégorie, le collage se fait au mauvais endroit.",
+  s09_3: "Ensuite : Majuscule, plus clic molette, et choisissez l'ordonnance.",
+  s09_4: "La sous-catégorie, le titre et le texte de l'ordonnance se remplissent tout seuls.",
+  s09_5: "Une ordonnance par examen complémentaire. Pour la suivante : nouvel examen, même geste.",
+  s10_0: "Pendant ce temps, les documents extraits par Docteur Santé se rangent tout seuls dans le dossier patient.",
+  s10_1: "En fin de consultation : Contrôle, Alt, V.",
+  s10_2: "Le dossier patient et le presse-papiers sont vidés. Rien ne passe au patient suivant !",
+  s10_3: "Et par sécurité, un nettoyage automatique a lieu chaque soir.",
+  s11_0: "Petit récapitulatif des raccourcis, à garder en tête.",
+  s11_1: "Vous préférez d'autres touches ? Vous pouvez les changer : bouton Modifier les raccourcis.",
+  s12_0: "Les mises à jour ? Rien à faire : elles s'installent toutes seules, à l'ouverture de Windows.",
+  s12_1: "Si le prompt Heidi change, vous êtes prévenu. Il suffit de le recoller dans la partie Structure de votre modèle.",
+  s12_2: "Côté sécurité : le collage se fait uniquement dans Docteur Santé, et l'outil n'envoie aucune donnée patient.",
+  s12_3: "Un petit conseil : désactivez l'historique du presse-papiers de Windows.",
+  s13_0: "Vous êtes remplaçant ? Il existe une version sur clé USB, sans rien installer !",
+  s13_1: "Décompressez le fichier Docteur Santé Portable sur la clé, puis double-cliquez sur Docteur Santé point exe.",
+  s13_2: "Une icône apparaît près de l'horloge. Clic droit, pour copier le prompt Heidi, ou pour quitter.",
+  s13_3: "Et les raccourcis sont exactement les mêmes.",
+  s14_0: "Un message synthèse Heidi non valide ? Recopiez simplement la note complète de Heidi.",
+  s14_1: "Collage interrompu ? Revenez dans Docteur Santé, et relancez le raccourci.",
+  s14_2: "Et dans tous les cas : relisez toujours avant de valider.",
+  s15_0: "Merci de m'avoir suivi ! Une question, une suggestion ? N'hésitez surtout pas à me contacter. Bonnes consultations !",
+};
+
+// ---------------------------------------------------------------- moteur
+// Minutage : chaque scène a une table [temps réel, temps de scène]. Sans voix,
+// les deux sont égaux ; avec la voix (appliquerVoix), le passage qui suit un
+// sous-titre s'allonge si la phrase dite est plus longue que prévu.
+let DUREE = 0;
+function minuter() {
+  let debut = 0;
+  SCENES.forEach(s => { s.t0 = debut; if (!s.warp) { s.warp = [[0, 0], [s.d, s.d]]; s.dr = s.d; } debut += s.dr; });
+  DUREE = debut; window.DUREE = DUREE;
+}
+minuter();
+function appliquerVoix(durees, pause = .35) {
+  SCENES.forEach((s, i) => {
+    const bornes = [...new Set([0, ...s.caps.map(c => c[0]), s.d])].sort((a, b) => a - b);
+    const warp = [[0, 0]]; let reel = 0;
+    for (let k = 0; k < bornes.length - 1; k++) {
+      const a = bornes[k], b = bornes[k + 1];
+      const c = s.caps.findIndex(x => x[0] === a);
+      const voix = c >= 0 ? durees[`s${String(i + 1).padStart(2, '0')}_${c}`] || 0 : 0;
+      reel += voix ? Math.max((b - a) * .7, voix + pause) : b - a;
+      warp.push([reel, b]);
+    }
+    s.warp = warp; s.dr = reel;
+  });
+  minuter();
+}
+const versScene = (s, tr) => { const w = s.warp; for (let k = 0; k < w.length - 1; k++) if (tr <= w[k + 1][0]) return w[k][1] + (w[k + 1][1] - w[k][1]) * (tr - w[k][0]) / (w[k + 1][0] - w[k][0]); return s.d; };
+const versReel = (s, ts) => { const w = s.warp; for (let k = 0; k < w.length - 1; k++) if (ts <= w[k + 1][1]) return w[k][0] + (w[k + 1][0] - w[k][0]) * (ts - w[k][1]) / ((w[k + 1][1] - w[k][1]) || 1); return s.dr; };
+// Texte à dire : prononciation adaptée (Dagher -> Daguerre, Ctrl -> Contrôle…)
+function aDire(x) {
+  return x.replace(/Dagher/g, 'Daguerre').replace(/Dr Santé/g, 'Docteur Santé').replace(/Ctrl/g, 'Contrôle').replace(/\bMaj\b/g, 'Majuscule')
+    .replace(/ \+ /g, ' plus ').replace(/DrSante-Installation\.exe/g, 'Docteur Santé Installation').replace(/DrSante-Portable\.zip/g, 'Docteur Santé Portable, point zip')
+    .replace(/DrSante\.exe/g, 'Docteur Santé, point exe').replace(/[«»]/g, '').replace(/\bDr\b/g, 'Docteur').replace(/\s+([,.!])/g, '$1').replace(/ :/g, ',').replace(/\s+/g, ' ').replace(/\s+([,.!])/g, '$1').trim();
+}
+function repliques() { return SCENES.flatMap((s, i) => s.caps.map(([a, x], k) => ({ id: `s${String(i + 1).padStart(2, '0')}_${k}`, texte: VOIX[`s${String(i + 1).padStart(2, '0')}_${k}`] || aDire(x),
+  debut: s.t0 + versReel(s, a) }))); }
+let courante = -1;
+const stage = document.getElementById('stage'), cur = document.getElementById('cur'), ring = document.getElementById('ring');
+const hud = document.getElementById('hud'), cap = document.getElementById('cap');
+
+function cible(c) {
+  if (typeof c[0] === 'number') return { x: c[0], y: c[1] };
+  const [sel, dx = 0, dy = 0] = Array.isArray(c) ? c : [c];
+  const e = $(sel); if (!e) return { x: 960, y: 540 };
+  const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2 + dx, y: r.top + r.height / 2 + dy };
+}
+function posCurseur(kf, t) {
+  if (t <= kf[0][0]) return cible(kf[0][1]);
+  for (let i = 0; i < kf.length - 1; i++) {
+    const [ta, a] = kf[i], [tb, b] = kf[i + 1];
+    if (t <= tb) { const p = io(cl((t - ta) / (tb - ta))), A = cible(a), B = cible(b); return { x: A.x + (B.x - A.x) * p, y: A.y + (B.y - A.y) * p }; }
+  }
+  return cible(kf[kf.length - 1][1]);
+}
+
+function render(T) {
+  T = cl(T, 0, DUREE - 1e-3);
+  let i = SCENES.findIndex(s => T < s.t0 + s.dr); if (i < 0) i = SCENES.length - 1;
+  const s = SCENES[i], tr = T - s.t0, t = versScene(s, tr);
+  if (i !== courante) { stage.innerHTML = s.html; courante = i; }
+  // fond
+  const bg = document.getElementById('bg');
+  bg.style.background = s.dark ? 'linear-gradient(120deg,#0E3A6B,#0F6E8C 55%,#16A89E)' : '#EEF4F8';
+  document.getElementById('b1').style.transform = `translate(${-200 + 120 * Math.sin(T / 7)}px, ${-300 + 80 * Math.cos(T / 9)}px)`;
+  document.getElementById('b2').style.transform = `translate(${1300 + 100 * Math.cos(T / 8)}px, ${500 + 90 * Math.sin(T / 6)}px)`;
+  document.querySelectorAll('.blob').forEach(b => b.style.opacity = s.dark ? .18 : .55);
+  if (s.anim) s.anim(t);
+  // curseur et clics
+  if (s.cur) {
+    const p = posCurseur(s.cur, t); cur.style.display = 'block';
+    const clic = (s.clicks || []).some(c => t >= c && t - c < .12);
+    cur.style.transform = `translate(${p.x}px, ${p.y}px) scale(${clic ? .85 : 1})`;
+    const c = (s.clicks || []).find(c => t >= c && t - c < .45);
+    if (c !== undefined) { const k = (t - c) / .45; ring.style.display = 'block'; ring.style.left = p.x + 'px'; ring.style.top = p.y + 'px';
+      ring.style.opacity = 1 - k; ring.style.transform = `scale(${.3 + 1.1 * k})`; } else ring.style.display = 'none';
+  } else { cur.style.display = 'none'; ring.style.display = 'none'; }
+  // touches affichées
+  const h = (s.hud || []).find(([a, b]) => t >= a && t < b);
+  if (h) {
+    const [a, b, touches, molette] = h, appui = t > a + .3 && t < b - .2;
+    const html = touches.map(k => `<span class="key${appui ? ' on' : ''}">${k}</span>`).join('<span class="plus">+</span>')
+      + (molette ? `<span class="plus">+</span><span class="mouse${appui && t > a + .5 ? ' on' : ''}"><i></i></span><span style="font-size:26px;font-weight:700;margin-left:10px">clic molette</span>` : '');
+    if (hud.innerHTML !== html) hud.innerHTML = html;
+    hud.style.display = 'flex'; hud.style.opacity = Math.min(1, (t - a) / .2, (b - t) / .2);
+  } else hud.style.display = 'none';
+  // sous-titres
+  let txt = '', t0 = 0; (s.caps || []).forEach(([a, x]) => { if (t >= a) { txt = x; t0 = a; } });
+  if (cap.textContent !== txt) cap.textContent = txt;
+  cap.style.opacity = Math.min(1, (tr - versReel(s, t0)) / .25, (s.dr - tr) / .3);
+  // fondu entre scènes
+  const f = Math.min(1, tr / .35, (s.dr - tr) / .35);
+  stage.style.opacity = f; cur.style.opacity = f;
+  document.getElementById('prog').style.width = (T / DUREE * 100) + '%';
+}
+function sousTitres() { return SCENES.flatMap(s => s.caps.map(([a, x], k) => ({ debut: s.t0 + versReel(s, a), fin: s.t0 + (k + 1 < s.caps.length ? versReel(s, s.caps[k + 1][0]) : s.dr - .3), texte: x }))); }
+Object.assign(window, { render, sousTitres, repliques, appliquerVoix });
+
+// Aperçu en direct dans un navigateur (désactivé pendant la fabrication)
+if (!location.search.includes('capture')) {
+  const t0 = performance.now();
+  (function boucle() { render(((performance.now() - t0) / 1000) % DUREE); requestAnimationFrame(boucle); })();
+} else render(0);
+</script>
+</body>
+</html>

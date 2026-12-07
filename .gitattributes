@@ -1,0 +1,4 @@
+# La video du guide (≈ 30 Mo) et ses sources ne partent pas dans les mises a jour
+# des postes (archive zip du depot) : export-ignore.
+docs/video export-ignore
+docs/video/** export-ignore
