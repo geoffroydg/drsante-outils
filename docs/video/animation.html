@@ -126,6 +126,7 @@ const EX = {
   synt: "Repos relatif, antalgiques, kinésithérapie. Revoir si persistance à 3 semaines.",
   cst: ["175", "72", "98", "128", "78", "68", "36,8"],
   kine: "Kinésithérapie : renforcement musculaire du quadriceps et rééducation proprioceptive du genou droit. 10 séances.",
+  certif: "Je soussigné, certifie avoir examiné ce jour PATIENT Exemple et n'avoir constaté aucun signe clinique contre-indiquant la pratique de la randonnée.",
   courrier: "Cher confrère, je vous adresse ce patient pour avis concernant une gonalgie droite persistante. Pensez-vous qu'une imagerie complémentaire soit nécessaire ?"
 };
 
@@ -394,23 +395,20 @@ const SCENES = [
 
 // 8. DOCUMENTS ---------------------------------------------------------------
 { d: 20.5,
-  caps: [[0, "Courriers, ordonnances, certificats : un seul raccourci."], [1.3, "Ouvrez un document vide dans Dr Santé et cliquez dedans."],
+  caps: [[0, "Courriers et certificats : un seul raccourci."], [1.3, "Ouvrez un document vide dans Dr Santé et cliquez dedans."],
          [2.6, "Maj + clic molette : un menu liste tous les documents préparés par Heidi."], [5.6, "Un clic, et le document est collé."],
          [10, "Document suivant : nouveau document, même geste."], [12.9, "Ceux déjà collés sont cochés. Un document Dr Santé par document."]],
-  html: `<div class="title"><small>Au quotidien</small>Courriers, ordonnances, certificats</div>
+  html: `<div class="title"><small>Au quotidien</small>Courriers et certificats</div>
     <div class="win" id="doc" style="left:300px;top:210px;width:1100px;height:760px">
       <div class="tb ds"><span id="dtt">Dr Santé · Nouveau document</span><span class="x">–✕</span></div>
       <div style="padding:50px 80px;font-size:26px;line-height:1.6;text-align:justify;font-family:'Liberation Serif',serif;height:640px" id="pg2"></div>
     </div>
     <div class="menu" id="mn">
       <div id="m0"><span class="ck"></span>Courrier · Rhumatologue</div>
-      <div id="m1"><span class="ck"></span>Ordonnance kiné · genou droit</div>
+      <div id="m1"><span class="ck"></span>Certificat · non-contre-indication sport</div>
       <div id="m2"><span class="ck"></span>Imagerie · radiographie du genou</div>
-      <div id="m3"><span class="ck"></span>Certificat · non-contre-indication sport</div>
+      <div id="m3"><span class="ck"></span>Kiné — Rééducation du genou droit</div>
       <div style="font-size:17px;color:#889;padding:6px 28px 2px">Exemple fictif</div>
-    </div>
-    <div class="abs" id="pills" style="left:1440px;top:250px;width:420px">
-      ${['Courrier', 'Kiné', 'Infirmier', 'Imagerie', 'Certificat', 'Orthophonie', 'Orthoptie', 'Podologie', 'Matériel', 'APA', 'Psy'].map(x => `<span class="pp" style="display:inline-block;background:#e3f4f2;color:#0c6f67;font-weight:700;padding:10px 20px;border-radius:30px;font-size:24px;margin:0 10px 12px 0">${x}</span>`).join('')}
     </div>`,
   cur: [[0, [1300, 1000]], [1.2, ['#pg2', 0, -150]], [3.6, ['#pg2', 0, -150]], [5.2, '#m1'], [6.4, '#m1'], [8, [1500, 900]], [10.4, ['#pg2', 0, -150]], [12.4, ['#pg2', 0, -150]], [14, '#m0'], [15, '#m0'], [16.5, [1500, 900]]],
   clicks: [1.6, 2.9, 5.9, 10.9, 11.6, 14.4],
@@ -424,14 +422,63 @@ const SCENES = [
     m.style.display = mopen ? 'block' : 'none'; if (mopen) pop(m, P(t, second ? 12 : 3.3, second ? 12.4 : 3.7));
     $('#m1').classList.toggle('sel', t > 5 && t < 6); $('#m0').classList.toggle('sel', t > 13.8 && t < 14.5);
     $('#m1 .ck').textContent = second ? '✓' : '';
-    $('#dtt').textContent = second ? (t > 14.5 ? 'Dr Santé · Courrier' : 'Dr Santé · Nouveau document') : (t > 6 ? 'Dr Santé · Ordonnance' : 'Dr Santé · Nouveau document');
-    if (!second) typ($('#pg2'), EX.kine, L(t, 6.1, 8.4));
+    $('#dtt').textContent = second ? (t > 14.5 ? 'Dr Santé · Courrier' : 'Dr Santé · Nouveau document') : (t > 6 ? 'Dr Santé · Certificat' : 'Dr Santé · Nouveau document');
+    if (!second) typ($('#pg2'), EX.certif, L(t, 6.1, 8.4));
     else typ($('#pg2'), EX.courrier, L(t, 14.6, 17.6));
     if (t > 9.2 && t < 10.4) $('#doc').style.opacity = 1 - P(t, 9.2, 9.7) + P(t, 9.8, 10.3);
-    $$('.pp').forEach((e, i) => pop(e, P(t, 17.6 + i * .1, 18 + i * .1)));
   } },
 
-// 9. FIN DE CONSULTATION -----------------------------------------------------
+// 9. ORDONNANCES / EXAMENS COMPLEMENTAIRES -----------------------------------
+// Le script colle : Sous-catégorie, Tab, Titre, 5 x Tab, texte de l'ordonnance
+// (CollerDocument dans scripts/DrSante.ahk) : le curseur DOIT être dans Sous-catégorie.
+{ d: 24,
+  caps: [[0, "Ordonnances et examens complémentaires : imagerie, kiné, soins infirmiers…"], [3.4, "Ouvrez un nouvel examen complémentaire et cliquez dans le champ « Sous-catégorie »."],
+         [7.4, "Indispensable : sans cela, le collage se fait au mauvais endroit."], [11, "Maj + clic molette, puis choisissez l'ordonnance."],
+         [14.4, "Sous-catégorie, titre et texte de l'ordonnance se remplissent tout seuls."], [19.6, "Une ordonnance par examen complémentaire : pour la suivante, même geste."]],
+  html: `<div class="title"><small>Au quotidien</small>Ordonnances et examens complémentaires</div>
+    <div class="win" id="ec" style="left:200px;top:210px;width:1150px;height:760px">
+      <div class="tb ds">Dr Santé · Nouvel examen complémentaire<span class="x">–✕</span></div>
+      <div style="padding:16px 40px">
+        <div style="display:flex;gap:30px">
+          <div style="flex:1"><div class="lab">Sous-catégorie</div><div class="field" id="sc"></div></div>
+          <div style="flex:1.6"><div class="lab">Titre</div><div class="field" id="ti"></div></div>
+        </div>
+        <div style="display:flex;gap:30px;margin-top:4px;font-size:20px;color:#667">
+          <div style="flex:1"><div class="lab">Date</div><div class="field" style="color:#667">07/12/2026</div></div>
+          <div style="flex:1;padding-top:44px">☐ En rapport avec une ALD</div>
+        </div>
+        <div class="lab">Texte de l'ordonnance</div>
+        <div class="field" id="tx" style="height:330px;white-space:pre-wrap;font-family:'Liberation Serif',serif;font-size:24px"></div>
+      </div>
+    </div>
+    <div class="bubble" id="att" style="left:1380px;top:250px;width:470px"><b style="color:#b15d0c">⚠ Avant le raccourci</b><br>curseur dans<br><b>« Sous-catégorie »</b><br><span style="font-size:22px;color:#6b4a26">sinon titre et texte se décalent</span></div>
+    <div class="menu" id="mn2">
+      <div id="n0"><span class="ck"></span>Imagerie — Radiographie du genou droit</div>
+      <div id="n1"><span class="ck"></span>Kiné — Rééducation du genou droit</div>
+      <div style="font-size:17px;color:#889;padding:6px 28px 2px">Exemple fictif</div>
+    </div>
+    <div class="abs" id="pills2" style="left:1380px;top:640px;width:480px">
+      ${['Imagerie', 'Kiné', 'Infirmier', 'Orthophonie', 'Orthoptie', 'Podologie', 'Matériel', 'APA'].map(x => `<span class="pq" style="display:inline-block;background:#e3f4f2;color:#0c6f67;font-weight:700;padding:10px 20px;border-radius:30px;font-size:24px;margin:0 10px 12px 0">${x}</span>`).join('')}
+    </div>`,
+  cur: [[0, [1300, 1050]], [3.8, '#sc'], [11.9, '#sc'], [12.8, '#n0'], [13.8, '#n0'], [15, [1500, 950]]],
+  clicks: [4.4, 11.6, 13.9],
+  hud: [[11, 12.2, ['Maj'], true]],
+  anim(t) {
+    up($('#ec'), P(t, 0, .6));
+    pop($('#att'), P(t, 7.4, 8) - P(t, 18.8, 19.2));
+    const m = $('#mn2'), r = $('#sc').getBoundingClientRect();
+    m.style.left = (r.left + r.width / 2) + 'px'; m.style.top = (r.top + r.height / 2 + 20) + 'px';
+    m.style.display = t > 11.8 && t < 14.2 ? 'block' : 'none'; pop(m, P(t, 11.8, 12.2));
+    $('#n0').classList.toggle('sel', t > 12.7 && t < 14.2);
+    typ($('#sc'), 'Radiographie', L(t, 14.4, 14.9));
+    typ($('#ti'), 'Radiographie du genou droit', L(t, 15.1, 15.8));
+    typ($('#tx'), "A faire pratiquer en cabinet de radiologie.\nChère Consœur, Cher Confrère,\nMerci de pratiquer :\n- Radiographie du genou droit, face et profil, en charge\nContexte clinique : gonalgie droite mécanique depuis 10 jours.", L(t, 16, 18.8));
+    $('#sc').classList.toggle('focus', t > 4.4 && t < 15);
+    $('#ti').classList.toggle('focus', t >= 15 && t < 15.9); $('#tx').classList.toggle('focus', t >= 15.9 && t < 19);
+    $$('.pq').forEach((e, i) => pop(e, P(t, 19.8 + i * .12, 20.2 + i * .12)));
+  } },
+
+// 10. FIN DE CONSULTATION -----------------------------------------------------
 { d: 13.5,
   caps: [[0, "Les documents extraits par Dr Santé sont rangés automatiquement dans le dossier patient."], [5.8, "En fin de consultation : Ctrl + Alt + V."],
          [7.6, "Dossier patient et presse-papiers sont vidés : rien ne passe au patient suivant."], [10.6, "Filet de sécurité : un nettoyage a aussi lieu chaque soir."]],
@@ -464,7 +511,7 @@ const SCENES = [
     pop($('#nx'), P(t, 8.6, 9.2)); up($('#moon'), P(t, 10.6, 11.2));
   } },
 
-// 10. RECAPITULATIF ---------------------------------------------------------
+// 11. RECAPITULATIF ---------------------------------------------------------
 { d: 12,
   caps: [[0, "Récapitulatif des raccourcis, à utiliser dans Dr Santé."], [6.6, "Vous pouvez les changer dans Dr Santé outils : « Modifier les raccourcis »."]],
   html: `<div class="title"><small>À retenir</small>Les raccourcis</div>
@@ -478,7 +525,7 @@ const SCENES = [
     pop($('#mr'), P(t, 6.6, 7.2));
   } },
 
-// 11. MISES A JOUR ET SECURITE ----------------------------------------------
+// 12. MISES A JOUR ET SECURITE ----------------------------------------------
 { d: 15,
   caps: [[0, "Les mises à jour s'installent seules, à l'ouverture de Windows."], [4.2, "Si le prompt Heidi a changé, vous êtes prévenu : recollez-le dans la partie « Structure » de votre modèle."],
          [8.8, "Sécurité : collage uniquement dans Dr Santé, aucune donnée patient envoyée par l'outil."], [12, "Conseil : désactivez l'historique du presse-papiers de Windows."]],
@@ -500,7 +547,7 @@ const SCENES = [
     pop($('#sh'), P(t, 8.6, 9.3)); up($('#s1'), P(t, 9, 9.6)); up($('#s2'), P(t, 10, 10.6)); up($('#s3'), P(t, 12, 12.6));
   } },
 
-// 12. VERSION PORTABLE --------------------------------------------------------
+// 13. VERSION PORTABLE --------------------------------------------------------
 { d: 14,
   caps: [[0, "Médecins remplaçants : une version clé USB, sans rien installer."], [2.6, "Décompressez DrSante-Portable.zip sur la clé, puis double-cliquez sur DrSante.exe."],
          [6.6, "Une icône apparaît près de l'horloge : clic droit pour copier le prompt Heidi, ou quitter."], [11.2, "Les raccourcis sont les mêmes."]],
@@ -529,7 +576,7 @@ const SCENES = [
     $('#tm0').classList.toggle('sel', t > 9.4);
   } },
 
-// 13. EN CAS DE SOUCI --------------------------------------------------------
+// 14. EN CAS DE SOUCI --------------------------------------------------------
 { d: 13,
   caps: [[0, "« Synthèse Heidi non valide » : recopiez la note complète de Heidi."],
          [4.6, "« Collage interrompu » : revenez dans Dr Santé et relancez le raccourci."], [9.2, "Et toujours : relisez avant de valider."]],
@@ -545,7 +592,7 @@ const SCENES = [
     pop($('#rl'), P(t, 9.2, 9.8));
   } },
 
-// 14. FIN --------------------------------------------------------------------
+// 15. FIN --------------------------------------------------------------------
 { d: 7, dark: true,
   caps: [[.6, "Merci ! Une question, une suggestion : n'hésitez pas à me contacter."]],
   html: `<div class="abs" style="left:0;right:0;top:230px;text-align:center">
@@ -589,30 +636,36 @@ const VOIX = {
   s07_3: "Et maintenant : Contrôle, plus clic molette, Regardez : tout se remplit tout seul ! Pendant le collage, on ne touche à rien.",
   s07_4: "Même les constantes !",
   s07_5: "Pour un enfant, c'est Alt, plus clic molette. Et si vous avez l'imprimante, l'étiquette du carnet sort directement.",
-  s08_0: "Les courriers, ordonnances et certificats ? Un seul raccourci pour tout.",
+  s08_0: "Les courriers et les certificats ? Un seul raccourci pour tout.",
   s08_1: "Ouvrez un document vide dans Docteur Santé, et cliquez dedans.",
   s08_2: "Puis : Majuscule, plus clic molette. Un menu affiche tous les documents préparés par Heidi.",
   s08_3: "Un clic, et c'est collé !",
   s08_4: "Pour le document suivant : nouveau document, même geste.",
   s08_5: "Ceux déjà collés sont cochés. Pratique, pour ne rien oublier !",
-  s09_0: "Pendant ce temps, les documents extraits par Docteur Santé se rangent tout seuls dans le dossier patient.",
-  s09_1: "En fin de consultation : Contrôle, Alt, V.",
-  s09_2: "Le dossier patient et le presse-papiers sont vidés. Rien ne passe au patient suivant !",
-  s09_3: "Et par sécurité, un nettoyage automatique a lieu chaque soir.",
-  s10_0: "Petit récapitulatif des raccourcis, à garder en tête.",
-  s10_1: "Vous préférez d'autres touches ? Vous pouvez les changer : bouton Modifier les raccourcis.",
-  s11_0: "Les mises à jour ? Rien à faire : elles s'installent toutes seules, à l'ouverture de Windows.",
-  s11_1: "Si le prompt Heidi change, vous êtes prévenu. Il suffit de le recoller dans la partie Structure de votre modèle.",
-  s11_2: "Côté sécurité : le collage se fait uniquement dans Docteur Santé, et l'outil n'envoie aucune donnée patient.",
-  s11_3: "Un petit conseil : désactivez l'historique du presse-papiers de Windows.",
-  s12_0: "Vous êtes remplaçant ? Il existe une version sur clé USB, sans rien installer !",
-  s12_1: "Décompressez le fichier Docteur Santé Portable sur la clé, puis double-cliquez sur Docteur Santé point exe.",
-  s12_2: "Une icône apparaît près de l'horloge. Clic droit, pour copier le prompt Heidi, ou pour quitter.",
-  s12_3: "Et les raccourcis sont exactement les mêmes.",
-  s13_0: "Un message synthèse Heidi non valide ? Recopiez simplement la note complète de Heidi.",
-  s13_1: "Collage interrompu ? Revenez dans Docteur Santé, et relancez le raccourci.",
-  s13_2: "Et dans tous les cas : relisez toujours avant de valider.",
-  s14_0: "Merci de m'avoir suivi ! Une question, une suggestion ? N'hésitez surtout pas à me contacter. Bonnes consultations !",
+  s09_0: "Pour les ordonnances et les examens complémentaires, imagerie, kiné, soins infirmiers, le geste est le même, avec une précaution.",
+  s09_1: "Ouvrez un nouvel examen complémentaire, et cliquez d'abord dans le champ Sous-catégorie.",
+  s09_2: "C'est indispensable : si le curseur n'est pas dans Sous-catégorie, le collage se fait au mauvais endroit.",
+  s09_3: "Ensuite : Majuscule, plus clic molette, et choisissez l'ordonnance.",
+  s09_4: "La sous-catégorie, le titre et le texte de l'ordonnance se remplissent tout seuls.",
+  s09_5: "Une ordonnance par examen complémentaire. Pour la suivante : nouvel examen, même geste.",
+  s10_0: "Pendant ce temps, les documents extraits par Docteur Santé se rangent tout seuls dans le dossier patient.",
+  s10_1: "En fin de consultation : Contrôle, Alt, V.",
+  s10_2: "Le dossier patient et le presse-papiers sont vidés. Rien ne passe au patient suivant !",
+  s10_3: "Et par sécurité, un nettoyage automatique a lieu chaque soir.",
+  s11_0: "Petit récapitulatif des raccourcis, à garder en tête.",
+  s11_1: "Vous préférez d'autres touches ? Vous pouvez les changer : bouton Modifier les raccourcis.",
+  s12_0: "Les mises à jour ? Rien à faire : elles s'installent toutes seules, à l'ouverture de Windows.",
+  s12_1: "Si le prompt Heidi change, vous êtes prévenu. Il suffit de le recoller dans la partie Structure de votre modèle.",
+  s12_2: "Côté sécurité : le collage se fait uniquement dans Docteur Santé, et l'outil n'envoie aucune donnée patient.",
+  s12_3: "Un petit conseil : désactivez l'historique du presse-papiers de Windows.",
+  s13_0: "Vous êtes remplaçant ? Il existe une version sur clé USB, sans rien installer !",
+  s13_1: "Décompressez le fichier Docteur Santé Portable sur la clé, puis double-cliquez sur Docteur Santé point exe.",
+  s13_2: "Une icône apparaît près de l'horloge. Clic droit, pour copier le prompt Heidi, ou pour quitter.",
+  s13_3: "Et les raccourcis sont exactement les mêmes.",
+  s14_0: "Un message synthèse Heidi non valide ? Recopiez simplement la note complète de Heidi.",
+  s14_1: "Collage interrompu ? Revenez dans Docteur Santé, et relancez le raccourci.",
+  s14_2: "Et dans tous les cas : relisez toujours avant de valider.",
+  s15_0: "Merci de m'avoir suivi ! Une question, une suggestion ? N'hésitez surtout pas à me contacter. Bonnes consultations !",
 };
 
 // ---------------------------------------------------------------- moteur

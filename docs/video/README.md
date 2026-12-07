@@ -28,9 +28,10 @@ La voix fournie est synthétique. Pour la vôtre : lire le texte ci-dessous en s
 5. Le dossier patient doit être un dossier nouveau ou vide, hors OneDrive : il est vidé chaque soir. Gardez le lancement au démarrage en mode administrateur, puis Installer, puis Oui.
 6. Dans Dr Santé outils : « Copier le prompt Heidi ». Dans Heidi, créez un nouveau modèle, collez le prompt dans la partie « Structure », enregistrez. Pastille verte : prêt.
 7. En consultation, lancez Heidi. À la fin, copiez la note complète. Dans Dr Santé, cliquez dans le champ Anamnèse, puis Ctrl + clic molette (adulte) ou Alt + clic molette (enfant). Ne touchez à rien pendant le collage.
-8. Pour les courriers, ordonnances et certificats : document vide dans Dr Santé, clic dedans, Maj + clic molette, choisir dans le menu.
-9. En fin de consultation : Ctrl+Alt+V vide le dossier patient et le presse-papiers.
-10. Les raccourcis se changent dans Dr Santé outils, « Modifier les raccourcis ».
-11. Les mises à jour sont automatiques. Si le prompt change, recopiez-le. Conseil : désactivez l'historique du presse-papiers de Windows.
-12. Remplaçants : version clé USB, DrSante.exe, icône près de l'horloge.
-13. En cas de message d'erreur : recopier la note complète de Heidi, ou revenir dans Dr Santé et relancer. Toujours relire avant de valider.
+8. Pour les courriers et certificats : document vide dans Dr Santé, clic dedans, Maj + clic molette, choisir dans le menu.
+9. Pour les ordonnances et examens complémentaires (imagerie, kiné, infirmier…) : nouvel examen complémentaire, clic dans le champ « Sous-catégorie » (indispensable, sinon le collage se décale), Maj + clic molette, choisir l'ordonnance.
+10. En fin de consultation : Ctrl+Alt+V vide le dossier patient et le presse-papiers.
+11. Les raccourcis se changent dans Dr Santé outils, « Modifier les raccourcis ».
+12. Les mises à jour sont automatiques. Si le prompt change, recopiez-le. Conseil : désactivez l'historique du presse-papiers de Windows.
+13. Remplaçants : version clé USB, DrSante.exe, icône près de l'horloge.
+14. En cas de message d'erreur : recopier la note complète de Heidi, ou revenir dans Dr Santé et relancer. Toujours relire avant de valider.
