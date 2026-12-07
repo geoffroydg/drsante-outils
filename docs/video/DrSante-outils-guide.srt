@@ -123,97 +123,121 @@ Les constantes aussi.
 Enfant : Alt + clic molette. L'étiquette du carnet s'imprime si l'imprimante est installée.
 
 32
-00:02:20,170 --> 00:02:23,880
-Courriers, ordonnances, certificats : un seul raccourci.
+00:02:20,170 --> 00:02:23,720
+Courriers et certificats : un seul raccourci.
 
 33
-00:02:23,880 --> 00:02:27,270
+00:02:23,720 --> 00:02:27,110
 Ouvrez un document vide dans Dr Santé et cliquez dedans.
 
 34
-00:02:27,270 --> 00:02:32,260
+00:02:27,110 --> 00:02:32,100
 Maj + clic molette : un menu liste tous les documents préparés par Heidi.
 
 35
-00:02:32,260 --> 00:02:35,340
+00:02:32,100 --> 00:02:35,180
 Un clic, et le document est collé.
 
 36
-00:02:35,340 --> 00:02:38,250
+00:02:35,180 --> 00:02:38,090
 Document suivant : nouveau document, même geste.
 
 37
-00:02:38,250 --> 00:02:43,270
+00:02:38,090 --> 00:02:43,110
 Ceux déjà collés sont cochés. Un document Dr Santé par document.
 
 38
-00:02:43,570 --> 00:02:48,080
-Les documents extraits par Dr Santé sont rangés automatiquement dans le dossier patient.
+00:02:43,410 --> 00:02:50,000
+Ordonnances et examens complémentaires : imagerie, kiné, soins infirmiers…
 
 39
-00:02:48,080 --> 00:02:51,310
-En fin de consultation : Ctrl + Alt + V.
+00:02:50,000 --> 00:02:53,870
+Ouvrez un nouvel examen complémentaire et cliquez dans le champ « Sous-catégorie ».
 
 40
-00:02:51,310 --> 00:02:55,660
-Dossier patient et presse-papiers sont vidés : rien ne passe au patient suivant.
+00:02:53,870 --> 00:02:58,700
+Indispensable : sans cela, le collage se fait au mauvais endroit.
 
 41
-00:02:55,660 --> 00:02:58,750
-Filet de sécurité : un nettoyage a aussi lieu chaque soir.
+00:02:58,700 --> 00:03:02,570
+Maj + clic molette, puis choisissez l'ordonnance.
 
 42
-00:02:59,050 --> 00:03:03,670
-Récapitulatif des raccourcis, à utiliser dans Dr Santé.
+00:03:02,570 --> 00:03:06,920
+Sous-catégorie, titre et texte de l'ordonnance se remplissent tout seuls.
 
 43
-00:03:03,670 --> 00:03:07,240
-Vous pouvez les changer dans Dr Santé outils : « Modifier les raccourcis ».
+00:03:06,920 --> 00:03:11,450
+Une ordonnance par examen complémentaire : pour la suivante, même geste.
 
 44
-00:03:07,540 --> 00:03:12,690
-Les mises à jour s'installent seules, à l'ouverture de Windows.
+00:03:11,750 --> 00:03:16,260
+Les documents extraits par Dr Santé sont rangés automatiquement dans le dossier patient.
 
 45
-00:03:12,690 --> 00:03:18,800
-Si le prompt Heidi a changé, vous êtes prévenu : recollez-le dans la partie « Structure » de votre modèle.
+00:03:16,260 --> 00:03:19,490
+En fin de consultation : Ctrl + Alt + V.
 
 46
-00:03:18,800 --> 00:03:24,750
-Sécurité : collage uniquement dans Dr Santé, aucune donnée patient envoyée par l'outil.
+00:03:19,490 --> 00:03:23,840
+Dossier patient et presse-papiers sont vidés : rien ne passe au patient suivant.
 
 47
-00:03:24,750 --> 00:03:28,160
-Conseil : désactivez l'historique du presse-papiers de Windows.
+00:03:23,840 --> 00:03:26,930
+Filet de sécurité : un nettoyage a aussi lieu chaque soir.
 
 48
-00:03:28,460 --> 00:03:32,490
-Médecins remplaçants : une version clé USB, sans rien installer.
+00:03:27,230 --> 00:03:31,850
+Récapitulatif des raccourcis, à utiliser dans Dr Santé.
 
 49
-00:03:32,490 --> 00:03:37,800
-Décompressez DrSante-Portable.zip sur la clé, puis double-cliquez sur DrSante.exe.
+00:03:31,850 --> 00:03:35,420
+Vous pouvez les changer dans Dr Santé outils : « Modifier les raccourcis ».
 
 50
-00:03:37,800 --> 00:03:42,790
-Une icône apparaît près de l'horloge : clic droit pour copier le prompt Heidi, ou quitter.
+00:03:35,720 --> 00:03:40,870
+Les mises à jour s'installent seules, à l'ouverture de Windows.
 
 51
-00:03:42,790 --> 00:03:44,920
-Les raccourcis sont les mêmes.
+00:03:40,870 --> 00:03:46,980
+Si le prompt Heidi a changé, vous êtes prévenu : recollez-le dans la partie « Structure » de votre modèle.
 
 52
-00:03:45,220 --> 00:03:49,730
-« Synthèse Heidi non valide » : recopiez la note complète de Heidi.
+00:03:46,980 --> 00:03:52,930
+Sécurité : collage uniquement dans Dr Santé, aucune donnée patient envoyée par l'outil.
 
 53
-00:03:49,730 --> 00:03:53,920
-« Collage interrompu » : revenez dans Dr Santé et relancez le raccourci.
+00:03:52,930 --> 00:03:56,340
+Conseil : désactivez l'historique du presse-papiers de Windows.
 
 54
-00:03:53,920 --> 00:03:56,530
-Et toujours : relisez avant de valider.
+00:03:56,640 --> 00:04:00,670
+Médecins remplaçants : une version clé USB, sans rien installer.
 
 55
-00:03:57,429 --> 00:04:02,760
+00:04:00,670 --> 00:04:05,980
+Décompressez DrSante-Portable.zip sur la clé, puis double-cliquez sur DrSante.exe.
+
+56
+00:04:05,980 --> 00:04:10,970
+Une icône apparaît près de l'horloge : clic droit pour copier le prompt Heidi, ou quitter.
+
+57
+00:04:10,970 --> 00:04:13,100
+Les raccourcis sont les mêmes.
+
+58
+00:04:13,400 --> 00:04:17,910
+« Synthèse Heidi non valide » : recopiez la note complète de Heidi.
+
+59
+00:04:17,910 --> 00:04:22,100
+« Collage interrompu » : revenez dans Dr Santé et relancez le raccourci.
+
+60
+00:04:22,100 --> 00:04:24,710
+Et toujours : relisez avant de valider.
+
+61
+00:04:25,610 --> 00:04:30,940
 Merci ! Une question, une suggestion : n'hésitez pas à me contacter.
