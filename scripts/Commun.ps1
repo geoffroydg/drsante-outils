@@ -318,6 +318,43 @@ function Repair-DossierPatient {
     if ($dp -and (Test-Path -LiteralPath $dp) -and -not (Get-RefusDossierPatient $dp)) { New-MarqueurPatient $dp }
 }
 
+# --- Conversion en PDF (documents non PDF du dossier patient) ---------------
+# L'original est TOUJOURS conserve ; le PDF est ajoute a cote sous le nom
+# "nom (ext).pdf" (ex : "Courrier (docx).pdf"). S'il existe : deja converti.
+$script:TypesConvertibles = @{
+    image = @('jpg', 'jpeg', 'jfif', 'png', 'gif', 'bmp', 'webp', 'svg')
+    tiff  = @('tif', 'tiff')
+    texte = @('txt', 'csv', 'log', 'xml', 'json')
+    html  = @('htm', 'html', 'mht', 'mhtml')
+    word  = @('doc', 'docx', 'docm', 'dot', 'dotx', 'rtf', 'odt')
+    excel = @('xls', 'xlsx', 'xlsm', 'ods')
+    ppt   = @('ppt', 'pptx', 'pps', 'ppsx', 'odp')
+}
+
+# Type de conversion d'un fichier ('' = non convertible ou deja PDF)
+function Get-TypeConversion([IO.FileInfo]$Fichier) {
+    $ext = $Fichier.Extension.TrimStart('.').ToLowerInvariant()
+    foreach ($t in $script:TypesConvertibles.Keys) {
+        if ($script:TypesConvertibles[$t] -contains $ext) { return $t }
+    }
+    return ''
+}
+
+function Get-NomPdfConverti([IO.FileInfo]$Fichier) {
+    return ('{0} ({1}).pdf' -f $Fichier.BaseName, $Fichier.Extension.TrimStart('.').ToLowerInvariant())
+}
+
+# Fichiers a la racine du dossier patient qui attendent leur PDF
+function Get-FichiersAConvertir([string]$Dossier) {
+    @(Get-ChildItem -LiteralPath $Dossier -File -Force -ErrorAction SilentlyContinue |
+        Where-Object {
+            $_.Name -ne $script:MarqueurPatient -and -not $_.Name.StartsWith('~$') -and
+            -not ($_.Attributes -band [IO.FileAttributes]::Hidden) -and
+            (Get-TypeConversion $_) -and
+            -not (Test-Path -LiteralPath (Join-Path $Dossier (Get-NomPdfConverti $_)))
+        })
+}
+
 # --- Raccourcis clavier (config.ini, section [raccourcis]) ------------------
 # Syntaxe AutoHotkey v2 : ^ = Ctrl, ! = Alt, + = Maj, # = Win, puis la touche.
 # Meme liste et memes valeurs par defaut que dans scripts\DrSante.ahk.

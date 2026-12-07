@@ -10,6 +10,10 @@
 #     son contenu est supprime definitivement ;
 #   - au demarrage : si plus rien n'a bouge depuis 8 h, idem.
 #
+# Tous les fichiers sont gardes, quel que soit leur type. Les documents non
+# PDF (images, Word, texte...) recoivent EN PLUS une copie PDF, fabriquee en
+# tache de fond par Convertir_en_pdf.ps1 (l'original reste a cote).
+#
 # Garanties : aucun fichier ecrase (doublon -> "nom (1).ext"), aucune fusion
 # PDF, 0 % CPU au repos, journal sans noms de fichiers (compteurs seulement).
 # Le dossier surveille est lu dans config.ini (cle dossier_patient).
@@ -111,7 +115,8 @@ function Invoke-Flatten {
     $moved = 0
     $left  = 0
 
-    $files = @(Get-ChildItem -LiteralPath $watchPath -File -Recurse -Force |
+    # SilentlyContinue : un element illisible n'empeche pas de ranger les autres
+    $files = @(Get-ChildItem -LiteralPath $watchPath -File -Recurse -Force -ErrorAction SilentlyContinue |
         Where-Object { $_.DirectoryName -ne $watchPath })
 
     foreach ($f in $files) {
@@ -121,13 +126,15 @@ function Invoke-Flatten {
         }
         if (-not (Test-FileReady -Path $f.FullName)) { $left++; continue }
 
-        $dest = Get-UniquePath -Folder $watchPath -Name $f.Name
-        if (Move-FileSafe -Source $f.FullName -Destination $dest) { $moved++ } else { $left++ }
+        try {
+            $dest = Get-UniquePath -Folder $watchPath -Name $f.Name
+            if (Move-FileSafe -Source $f.FullName -Destination $dest) { $moved++ } else { $left++ }
+        } catch { $left++ }
     }
 
     # Dossiers : du plus profond au plus haut. Delete($chemin, $false) refuse
     # de supprimer un dossier NON vide -> impossible de perdre un fichier.
-    $dirs = @(Get-ChildItem -LiteralPath $watchPath -Directory -Recurse -Force |
+    $dirs = @(Get-ChildItem -LiteralPath $watchPath -Directory -Recurse -Force -ErrorAction SilentlyContinue |
         Sort-Object { $_.FullName.Length } -Descending)
     $removed = 0
     foreach ($d in $dirs) {
@@ -149,7 +156,12 @@ function Invoke-Cycle {
         Start-Sleep -Seconds $passDelaySec
     }
     if ($totalMoved -gt 0 -or $totalDirs -gt 0 -or $left -gt 0) {
-        Write-Log "Aplatissement : $totalMoved fichier(s) remontes, $totalDirs sous-dossier(s) supprimes, $left fichier(s) restes verrouilles"
+        # Types presents (extensions seulement, jamais de nom de fichier)
+        $types = (Get-ChildItem -LiteralPath $watchPath -File -Force -ErrorAction SilentlyContinue |
+            Where-Object { $_.Name -ne $marqueur } |
+            Group-Object { $_.Extension.TrimStart('.').ToLowerInvariant() } |
+            ForEach-Object { '{0}={1}' -f $_.Name, $_.Count }) -join ', '
+        Write-Log "Aplatissement : $totalMoved fichier(s) remontes, $totalDirs sous-dossier(s) supprimes, $left fichier(s) restes verrouilles (types : $types)"
         $total = @(Get-ChildItem -LiteralPath $watchPath -File -Force -ErrorAction SilentlyContinue |
             Where-Object { $_.Name -ne $marqueur }).Count
         if ($left -gt 0) {
@@ -158,6 +170,22 @@ function Invoke-Cycle {
             Show-Notif 'Dossier patient' "$total fichier(s) a plat, pret pour Heidi."
         }
     }
+}
+
+# --- Conversion en PDF, en tache de fond ------------------------------------
+# Lance Convertir_en_pdf.ps1 (processus separe, priorite basse) s'il y a de
+# nouveaux documents non PDF. Le rangement n'attend pas la conversion.
+$script:soumis = @{}
+function Start-ConversionPdf {
+    $conv = Join-Path $PSScriptRoot 'Convertir_en_pdf.ps1'
+    if (-not (Test-Path -LiteralPath $conv)) { return }
+    $nouveaux = @(Get-FichiersAConvertir $watchPath | Where-Object {
+        -not $script:soumis.ContainsKey(('{0}|{1}|{2}' -f $_.Name, $_.Length, $_.LastWriteTimeUtc.Ticks)) })
+    if ($nouveaux.Count -eq 0) { return }
+    foreach ($f in $nouveaux) { $script:soumis[('{0}|{1}|{2}' -f $f.Name, $f.Length, $f.LastWriteTimeUtc.Ticks)] = $true }
+    Start-Process -FilePath 'powershell.exe' -WindowStyle Hidden -ArgumentList @(
+        '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', ('"{0}"' -f $conv)
+    )
 }
 
 # --- Nettoyage de securite --------------------------------------------------
@@ -195,6 +223,7 @@ function Invoke-AutoPurge {
         return $false
     }
     Show-Notif 'Dossier patient' "Nettoyage automatique : $count fichier(s) supprime(s)."
+    $script:soumis = @{}
     return $true
 }
 
@@ -235,6 +264,7 @@ try {
     # Au demarrage : nettoyage d'un dossier oublie, sinon rangement de l'existant.
     $null = Invoke-AutoPurge -MinIdleMinutes ($startupStaleHours * 60)
     Invoke-Cycle
+    try { Start-ConversionPdf } catch { }
     Start-Sleep -Milliseconds 800
     Get-Event | Remove-Event
 
@@ -266,6 +296,7 @@ try {
         Get-Event | Remove-Event
 
         try { Invoke-Cycle } catch { Write-Log "ERREUR inattendue : $($_.Exception.GetType().Name)" }
+        try { Start-ConversionPdf } catch { Write-Log "ERREUR conversion PDF : $($_.Exception.GetType().Name)" }
         $script:lastActivity = Get-Date
 
         # Ignore les evenements provoques par nos propres deplacements
