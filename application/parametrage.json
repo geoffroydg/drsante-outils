@@ -1,0 +1,188 @@
+{
+  "_lisezmoi": "Parametrage de Dr Sante Assistant. Voir application/LISEZMOI.md. Une copie de ce fichier dans le dossier des reglages du poste remplace celui-ci.",
+  "version": 1,
+  "delais": {
+    "touche_ms": 30,
+    "relache_ms": 20
+  },
+  "raccourcis": [
+    {
+      "cle": "adulte",
+      "nom": "Consultation adulte",
+      "defaut": "^MButton",
+      "action": "scenario:consultation_adulte",
+      "dans_drsante": true
+    },
+    {
+      "cle": "enfant",
+      "nom": "Consultation enfant",
+      "defaut": "!MButton",
+      "action": "scenario:consultation_enfant",
+      "dans_drsante": true
+    },
+    {
+      "cle": "courrier",
+      "nom": "Menu des documents",
+      "defaut": "+MButton",
+      "action": "menu_documents",
+      "dans_drsante": true
+    },
+    {
+      "cle": "vider",
+      "nom": "Vider le dossier patient",
+      "defaut": "^!v",
+      "action": "vider_dossier_patient",
+      "dans_drsante": false
+    }
+  ],
+  "scenarios": {
+    "consultation_adulte": {
+      "exiger": [
+        "ANAMNESE",
+        "PERIMETRE_CRANIEN"
+      ],
+      "etiquette": false,
+      "etapes": [
+        { "coller": "ANAMNESE" },
+        { "touche": "Tab", "pause": 100 },
+        { "coller": "EXAMEN" },
+        { "touche": "Tab", "pause": 100 },
+        { "coller": "DIAGNOSTIC" },
+        { "touche": "Tab", "pause": 100 },
+        { "coller": "SYNTHESE" },
+        { "pause": 100 },
+        { "touche": "Tab", "fois": 29, "pause": 35 },
+        { "pause": 200 },
+        { "coller": "TAILLE" },
+        { "touche": "Tab", "pause": 100 },
+        { "coller": "POIDS" },
+        { "touche": "Tab", "pause": 100 },
+        { "coller": "SATURATION" },
+        { "touche": "Tab", "pause": 100 },
+        { "coller": "PAS" },
+        { "touche": "Tab", "pause": 100 },
+        { "coller": "PAD" },
+        { "touche": "Tab", "pause": 100 },
+        { "coller": "FC" },
+        { "touche": "Tab", "pause": 100 },
+        { "coller": "TEMPERATURE" }
+      ]
+    },
+    "consultation_enfant": {
+      "exiger": [
+        "ANAMNESE",
+        "PERIMETRE_CRANIEN"
+      ],
+      "etiquette": true,
+      "etapes": [
+        { "coller": "ANAMNESE" },
+        { "touche": "Tab", "pause": 100 },
+        { "coller": "EXAMEN" },
+        { "touche": "Tab", "pause": 100 },
+        { "coller": "DIAGNOSTIC" },
+        { "touche": "Tab", "pause": 100 },
+        { "coller": "SYNTHESE" },
+        { "pause": 100 },
+        { "touche": "Tab", "fois": 29, "pause": 35 },
+        { "pause": 200 },
+        { "coller": "TAILLE" },
+        { "touche": "Tab", "pause": 100 },
+        { "coller": "POIDS" },
+        { "touche": "Tab", "pause": 100 },
+        { "coller": "SATURATION" },
+        { "touche": "Tab", "pause": 100 },
+        { "coller": "FC" },
+        { "touche": "Tab", "pause": 100 },
+        { "coller": "TEMPERATURE" },
+        { "touche": "Tab", "pause": 100 },
+        { "coller": "PERIMETRE_CRANIEN" }
+      ]
+    }
+  },
+  "documents": [
+    {
+      "balise": "COURRIER",
+      "type": "courrier",
+      "libelle": "Courrier",
+      "justifier": true
+    },
+    {
+      "balise": "KINE",
+      "type": "ordonnance",
+      "libelle": "Kiné",
+      "defaut": "Kinésithérapie"
+    },
+    {
+      "balise": "INFIRMIER",
+      "type": "ordonnance",
+      "libelle": "Soins infirmiers",
+      "defaut": "Soins infirmiers"
+    },
+    {
+      "balise": "ORTHOPHONIE",
+      "type": "ordonnance",
+      "libelle": "Orthophonie",
+      "defaut": "Orthophonie"
+    },
+    {
+      "balise": "PODOLOGIE",
+      "type": "ordonnance",
+      "libelle": "Podologie",
+      "defaut": "Podologie"
+    },
+    {
+      "balise": "ORTHOPTIE",
+      "type": "ordonnance",
+      "libelle": "Orthoptie",
+      "defaut": "Orthoptie"
+    },
+    {
+      "balise": "MATERIEL",
+      "type": "ordonnance",
+      "libelle": "Matériel médical",
+      "defaut": "Matériel médical"
+    },
+    {
+      "balise": "APA",
+      "type": "ordonnance",
+      "libelle": "Activité physique adaptée",
+      "defaut": "Activité physique adaptée"
+    },
+    {
+      "balise": "PSY",
+      "type": "texte",
+      "libelle": "Psychologue (Mon soutien psy)",
+      "justifier": true
+    },
+    {
+      "balise": "CERTIFICAT",
+      "type": "certificat",
+      "libelle": "Certificat",
+      "justifier": true
+    },
+    {
+      "balise": "IMAGERIE",
+      "type": "imagerie",
+      "libelle": "Imagerie",
+      "defaut": "Imagerie"
+    }
+  ],
+  "etapes_ordonnance": [
+    { "coller": "$sous_categorie" },
+    { "touche": "Tab", "pause": 120 },
+    { "coller": "$titre" },
+    { "touche": "Tab", "fois": 5, "pause": 60 },
+    { "pause": 150 },
+    { "coller": "$texte" }
+  ],
+  "etapes_texte": [
+    { "coller": "$texte" },
+    { "justifier": true }
+  ],
+  "macros": {
+    "courrier_prefixe": "Je vous adresse {CivilitePatient} {NomPatient} {PrenomPatient}, né(e) le {DateNaissancePatient}, agé(e) de {AgePatient} ",
+    "antecedents": "{ListePathologiesAntecedents}",
+    "traitements": "{ListeCompleteTraitements}",
+    "certificat_identite": "{NomPrenomPatient}, né(e) le {DateNaissancePatient},"
+  }
+}

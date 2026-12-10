@@ -1,0 +1,81 @@
+# Fabrique DR SANTE ASSISTANT (application autonome, sans AutoHotkey) sur un
+# ordinateur Windows de GitHub, avec le compilateur fourni par Windows (csc.exe,
+# .NET Framework 4.x : rien a installer sur les postes).
+# Tests de la logique d'extraction a chaque modification.
+# main -> DrSante-Assistant.zip ; test -> DrSante-Assistant-test.zip
+# https://github.com/geoffroydg/drsante-outils/releases/download/application/DrSante-Assistant.zip
+name: Application
+
+on:
+  push:
+    branches: [main, test]
+    paths:
+      - 'application/**'
+      - 'assets/DrSante.ico'
+      - '.github/workflows/application.yml'
+  pull_request:
+    paths:
+      - 'application/**'
+      - '.github/workflows/application.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  exe:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Tests (extraction, parametrage, raccourcis)
+        shell: pwsh
+        run: |
+          $fw  = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319'
+          & "$fw\csc.exe" /nologo /out:Tests.exe /r:System.Web.Extensions.dll application\src\Extraction.cs application\src\Parametrage.cs application\src\Touches.cs application\tests\Tests.cs
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          .\Tests.exe application
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+
+      - name: Compiler DrSanteAssistant.exe
+        shell: pwsh
+        run: |
+          $fw  = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319'
+          $wpf = Join-Path $fw 'WPF'
+          & "$fw\csc.exe" /nologo /target:winexe /optimize+ /define:UIA /win32icon:assets\DrSante.ico /out:DrSanteAssistant.exe `
+            /r:System.Web.Extensions.dll /r:System.Windows.Forms.dll /r:System.Drawing.dll `
+            "/r:$wpf\UIAutomationClient.dll" "/r:$wpf\UIAutomationTypes.dll" "/r:$wpf\WindowsBase.dll" `
+            application\src\*.cs
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+
+      - name: Assembler le zip
+        shell: pwsh
+        run: |
+          $d = 'paquet\DrSanteAssistant'
+          New-Item -ItemType Directory -Force $d | Out-Null
+          Copy-Item DrSanteAssistant.exe, application\parametrage.json, application\LISEZMOI.md $d
+          New-Item -ItemType Directory -Force "$d\assets", "$d\prompts", "$d\modeles\etiquette" | Out-Null
+          Copy-Item assets\DrSante.ico "$d\assets\"
+          Copy-Item prompts\heidi_consultation.txt "$d\prompts\"
+          Copy-Item modeles\etiquette\ModeleCarnetSante.lbx "$d\modeles\etiquette\"
+          Compress-Archive -Path $d -DestinationPath DrSante-Assistant.zip -Force
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DrSante-Assistant
+          path: DrSante-Assistant.zip
+
+      - name: Publier
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $nom = 'DrSante-Assistant.zip'
+          if ('${{ github.ref_name }}' -eq 'test') { $nom = 'DrSante-Assistant-test.zip'; Move-Item DrSante-Assistant.zip $nom }
+          elseif ('${{ github.ref_name }}' -ne 'main') { Write-Host 'Branche de travail : pas de publication.'; exit 0 }
+          gh release view application *> $null
+          if ($LASTEXITCODE -ne 0) {
+            gh release create application --title "Dr Sante Assistant (sans AutoHotkey)" --latest=false --notes "Version d'essai : telechargez DrSante-Assistant.zip, decompressez, double-cliquez sur DrSanteAssistant.exe. Voir LISEZMOI.md."
+          }
+          gh release upload application $nom --clobber
