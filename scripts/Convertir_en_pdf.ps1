@@ -7,7 +7,10 @@
 # a cote de lui : "nom (ext).pdf". L'ORIGINAL EST TOUJOURS CONSERVE.
 #
 # Outils utilises (deja presents sur le poste, rien a installer) :
-#   - images, texte, HTML : Microsoft Edge (ou Chrome) en mode invisible,
+#   - texte (txt, HPRIM...) et images (jpg, png, gif, bmp, tif) : conversion
+#     DIRECTE par l'outil (PdfSimple.ps1), sans navigateur, quasi instantanee ;
+#   - HTML, webp, svg (et secours si la conversion directe echoue) :
+#     Microsoft Edge (ou Chrome) en mode invisible,
 #     utilise comme simple moteur d'impression : profil vierge et jetable
 #     (aucun compte, aucune synchro), JavaScript, rapports de plantage et
 #     SmartScreen desactives, reseau coupe (DNS bloque + proxy inexistant) ;
@@ -22,6 +25,10 @@
 
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'Commun.ps1')
+# Conversion directe texte / images (sinon : navigateur en secours)
+$script:PdfDirect = $true
+try { . (Join-Path $PSScriptRoot 'PdfSimple.ps1') } catch { $script:PdfDirect = $false }
+$script:ExtImagesDirectes = @('jpg', 'jpeg', 'jfif', 'png', 'gif', 'bmp', 'tif', 'tiff')
 
 $dossier = Get-IniValue 'general' 'dossier_patient' ''
 if (-not $dossier -or -not (Test-DossierPatientSur $dossier)) { exit }
@@ -142,6 +149,22 @@ function Get-PageAImprimer($Job) {
             return (New-PageHtml $Job.Dir ('<pre>' + (ConvertTo-HtmlTexte $texte) + '</pre>') $styleTexte)
         }
     }
+}
+
+# --- Conversion directe (texte, images) : quasi instantanee ----------------
+function Test-Direct([IO.FileInfo]$F, [string]$Type) {
+    if (-not $script:PdfDirect) { return $false }
+    if ($Type -eq 'texte') { return $true }
+    return ((@('image', 'tiff') -contains $Type) -and
+        ($script:ExtImagesDirectes -contains $F.Extension.TrimStart('.').ToLowerInvariant()))
+}
+
+function Convert-Direct($Job) {
+    try {
+        if ($Job.Type -eq 'texte') { [void][DrSante.PdfSimple]::TexteVersPdf((Read-TexteFichier $Job.Copie), $Job.Pdf) }
+        else { [void][DrSante.PdfSimple]::ImageVersPdf($Job.Copie, $Job.Pdf) }
+        return ((Test-Path -LiteralPath $Job.Pdf) -and (Get-Item -LiteralPath $Job.Pdf).Length -gt 0)
+    } catch { return $false }
 }
 
 # --- Microsoft Office : une instance par logiciel, reutilisee ---------------
@@ -288,11 +311,25 @@ try {
 
         $fileNav = New-Object System.Collections.Generic.Queue[object]
         $fileOffice = New-Object System.Collections.Generic.Queue[object]
+        $fileDirect = New-Object System.Collections.Generic.Queue[object]
         foreach ($f in $nouveaux) {
             $t = Get-TypeConversion $f
-            if (@('word', 'excel', 'ppt') -contains $t) { $fileOffice.Enqueue($f) } else { $fileNav.Enqueue($f) }
+            if (@('word', 'excel', 'ppt') -contains $t) { $fileOffice.Enqueue($f) }
+            elseif (Test-Direct $f $t) { $fileDirect.Enqueue($f) }
+            else { $fileNav.Enqueue($f) }
         }
         $enCours = New-Object System.Collections.Generic.List[object]
+
+        # 0) Texte et images : conversion directe, d'abord (la plus rapide) ;
+        #    en cas d'echec, le document passe par le navigateur.
+        while ($fileDirect.Count -gt 0) {
+            $f = $fileDirect.Dequeue()
+            try {
+                $j = New-Job $f
+                if (Convert-Direct $j) { Complete-Job $j }
+                else { Remove-Item -LiteralPath $j.Dir -Recurse -Force -ErrorAction SilentlyContinue; $fileNav.Enqueue($f) }
+            } catch { $fileNav.Enqueue($f) }
+        }
 
         while ($fileNav.Count -gt 0 -or $enCours.Count -gt 0 -or $fileOffice.Count -gt 0) {
             # 1) Navigateur : recupere les conversions finies (ou trop longues)
