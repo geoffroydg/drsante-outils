@@ -156,7 +156,7 @@ Ses antécédents sont marqués par:
 Ses traitements habituels sont:
 [Traitements chroniques des documents du contexte, sinon ceux cités en consultation : un par ligne, en CAPITALES, avec la posologie dite (jamais inventée)]
 
-Merci pour ce que vous ferez pour [lui ou elle selon le sexe indiqué dans les patient details ; inconnu : "votre patient(e)"]
+Merci pour ce que vous ferez pour [« lui » ou « elle » uniquement, selon le sexe du patient (patient details, sinon civilité, prénom ou accords dans la consultation) ; jamais « votre patient(e) », le patient n'étant pas forcément connu du spécialiste]
 
 Avec mes confraternelles salutations,
 {AuteurNomLong}
